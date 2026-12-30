@@ -15,6 +15,8 @@ import android.util.Log;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -26,13 +28,18 @@ import androidx.core.content.ContextCompat;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.HashMap;
+import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
 
     private static final int FILE_CHOOSER_REQUEST = 1001;
     private static final int PERMISSION_REQUEST   = 1002;
     private static final String TAG = "SWStarRemover";
+    private static final String ASSET_HOST = "appassets.androidplatform.net";
 
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
@@ -54,6 +61,7 @@ public class MainActivity extends AppCompatActivity {
         s.setAllowFileAccessFromFileURLs(true);
         s.setAllowUniversalAccessFromFileURLs(true);
         s.setMediaPlaybackRequiresUserGesture(false);
+        s.setJavaScriptCanOpenWindowsAutomatically(true);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
@@ -61,10 +69,43 @@ public class MainActivity extends AppCompatActivity {
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
-            public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                if (url != null && url.startsWith("file://")) return false;
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                if (uri != null && ASSET_HOST.equals(uri.getHost())) {
+                    String path = uri.getPath();
+                    if (path != null && path.startsWith("/")) path = path.substring(1);
+                    if (path == null || path.isEmpty()) path = "index.html";
+                    try {
+                        InputStream is = getAssets().open(path);
+                        String mime = "application/octet-stream";
+                        String enc = "utf-8";
+                        if (path.endsWith(".html")) mime = "text/html";
+                        else if (path.endsWith(".js")) mime = "application/javascript";
+                        else if (path.endsWith(".css")) mime = "text/css";
+                        else if (path.endsWith(".json")) mime = "application/json";
+                        else if (path.endsWith(".png")) { mime = "image/png"; enc = null; }
+                        else if (path.endsWith(".jpg") || path.endsWith(".jpeg")) { mime = "image/jpeg"; enc = null; }
+                        else if (path.endsWith(".svg")) mime = "image/svg+xml";
+                        else if (path.endsWith(".wasm")) { mime = "application/wasm"; enc = null; }
+                        else if (path.endsWith(".mp4")) { mime = "video/mp4"; enc = null; }
+                        Map<String, String> headers = new HashMap<>();
+                        headers.put("Access-Control-Allow-Origin", "*");
+                        headers.put("Cache-Control", "no-cache");
+                        return new WebResourceResponse(mime, enc, 200, "OK", headers, is);
+                    } catch (IOException e) {
+                        return null;
+                    }
+                }
+                return super.shouldInterceptRequest(view, request);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                if (uri != null && ASSET_HOST.equals(uri.getHost())) return false;
+                if (uri != null && "file".equals(uri.getScheme())) return false;
                 try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
                 } catch (Exception ignored) {}
                 return true;
             }
@@ -101,7 +142,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         webView.addJavascriptInterface(new WebBridge(), "Android");
-        webView.loadUrl("file:///android_asset/index.html");
+        webView.loadUrl("https://" + ASSET_HOST + "/index.html");
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             if (ContextCompat.checkSelfPermission(this,
