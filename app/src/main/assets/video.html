@@ -641,97 +641,208 @@ body{margin:0;background:transparent;color:var(--text);font-family:ui-sans-serif
 })();
 </script>
 
-<!-- SW_V201_HOTFIX_START -->
-<style id="sw-v201-frame-css">
-  html, body {
-    background: transparent !important;
-    height: auto !important;
-    min-height: 0 !important;
-    overflow-x: hidden !important;
-  }
+
+<!-- SW_V202_HOTFIX_START -->
+<style id="sw-v202-css">
   html[data-sw-dark="1"],
   html[data-sw-dark="1"] body {
-    background: transparent !important;
-    color: #e2e8f0 !important;
+    color-scheme: dark !important;
   }
-  html[data-sw-dark="1"] canvas {
-    background: transparent !important;
+  html[data-sw-dark="1"] iframe {
+    color-scheme: dark !important;
+    background: #0b1120 !important;
+    border: 0 !important;
   }
+  iframe {
+    display: block;
+    width: 100% !important;
+    border: 0 !important;
+  }
+  html[data-sw-dark="1"] .sw-dark-engine,
   html[data-sw-dark="1"] .sw-dark-card {
     background: #161d31 !important;
+    background-image: none !important;
     color: #e2e8f0 !important;
-    border-color: #2b3554 !important;
+    border: 1px solid #2b3554 !important;
   }
+  html[data-sw-dark="1"] .sw-dark-engine *,
   html[data-sw-dark="1"] .sw-dark-card * {
     color: #e2e8f0 !important;
   }
   html[data-sw-dark="1"] .sw-dark-badge {
     background: #1e293b !important;
+    background-image: none !important;
     color: #4ade80 !important;
     border: 1px solid #2e4a3d !important;
+  }
+  html[data-sw-dark="1"] .sw-dark-blank {
+    background: #0b1120 !important;
+    background-image: none !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
   }
   .sw-v-upload-icon {
     width: 56px;
     height: 56px;
     margin: 0 auto 14px auto;
     border-radius: 16px;
-    background: rgba(99, 102, 241, 0.14);
+    background: rgba(99, 102, 241, 0.16);
     display: flex;
     align-items: center;
     justify-content: center;
     color: #818cf8;
   }
+  @media (max-width: 640px) {
+    .sw-select-row {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 8px !important;
+    }
+    .sw-select-row select {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+    }
+    .sw-trim-wrap {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 10px !important;
+      width: 100% !important;
+    }
+    .sw-trim-box {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 4px !important;
+    }
+    .sw-trim-lbl {
+      font-size: 11px !important;
+      opacity: 0.78 !important;
+      font-weight: 600 !important;
+    }
+    .sw-trim-box input {
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+  }
 </style>
-<script id="sw-v201-frame-js">
+<script id="sw-v202-js">
 (function () {
-  function isBrightWhite(bg) {
-    var m = (bg || "").match(/\d+/g);
-    if (!m || m.length < 3) return false;
-    if (m.length >= 4 && (+m[3]) === 0) return false;
-    return (+m[0]) > 215 && (+m[1]) > 215 && (+m[2]) > 215;
+  var isFrame = (window.parent && window.parent !== window);
+  var forcedFromParent = null;
+
+  function parseRGB(str) {
+    var m = (str || "").match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+    if (!m) return null;
+    var a = (m[4] === undefined) ? 1 : parseFloat(m[4]);
+    return { r: +m[1], g: +m[2], b: +m[3], a: a };
+  }
+
+  function lum(c) {
+    return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
   }
 
   function detectDark() {
+    if (forcedFromParent !== null) return forcedFromParent;
     var h = document.documentElement, b = document.body;
-    if (h.getAttribute("data-sw-dark") === "1") return true;
-    if (h.getAttribute("data-sw-dark") === "0") return false;
-    if (h.getAttribute("data-theme") === "dark" || (b && b.getAttribute("data-theme") === "dark")) return true;
-    if (h.classList.contains("dark") || (b && b.classList.contains("dark"))) return true;
     try {
-      if (window.parent && window.parent !== window && window.parent.document) {
-        if (window.parent.document.documentElement.getAttribute("data-sw-dark") === "1") return true;
+      if (isFrame && window.parent.document) {
+        var pm = window.parent.document.documentElement.getAttribute("data-sw-dark");
+        if (pm === "1") return true;
+        if (pm === "0") return false;
       }
     } catch (e) {}
-    return false;
+
+    var ht = (h.getAttribute("data-theme") || "").toLowerCase();
+    var bt = b ? (b.getAttribute("data-theme") || "").toLowerCase() : "";
+    if (ht === "dark" || bt === "dark") return true;
+    if (ht === "light" || bt === "light") return false;
+
+    if (h.classList.contains("dark") || h.classList.contains("dark-mode") ||
+        (b && (b.classList.contains("dark") || b.classList.contains("dark-mode")))) return true;
+    if (h.classList.contains("light") || h.classList.contains("light-mode") ||
+        (b && (b.classList.contains("light") || b.classList.contains("light-mode")))) return false;
+
+    var checkEls = [b, h];
+    for (var i = 0; i < checkEls.length; i++) {
+      if (!checkEls[i]) continue;
+      var bg = parseRGB(getComputedStyle(checkEls[i]).backgroundColor);
+      if (bg && bg.a > 0.2) return lum(bg) < 128;
+    }
+
+    if (b) {
+      var fg = parseRGB(getComputedStyle(b).color);
+      if (fg && fg.a > 0.2) return lum(fg) > 140;
+    }
+    return true;
   }
 
-  function fixDarkInside() {
-    var dark = detectDark();
+  function isBrightWhite(bgStr) {
+    var c = parseRGB(bgStr);
+    if (!c || c.a < 0.15) return false;
+    return c.r > 195 && c.g > 195 && c.b > 195;
+  }
+
+  function applyDarkFixes(dark) {
     var val = dark ? "1" : "0";
     if (document.documentElement.getAttribute("data-sw-dark") !== val) {
       document.documentElement.setAttribute("data-sw-dark", val);
     }
-    var els = document.querySelectorAll("div, section, main, header, aside, p");
+
+    if (isFrame && document.body) {
+      if (dark) {
+        document.documentElement.style.setProperty("background", "#0b1120", "important");
+        document.body.style.setProperty("background", "#0b1120", "important");
+      } else {
+        document.documentElement.style.removeProperty("background");
+        document.body.style.removeProperty("background");
+      }
+    }
+
+    var els = document.querySelectorAll("div, section, article, aside, main, header, p, canvas");
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       if (!dark) {
-        if (el.classList.contains("sw-dark-card") || el.classList.contains("sw-dark-badge")) {
-          el.classList.remove("sw-dark-card", "sw-dark-badge");
+        el.classList.remove("sw-dark-engine", "sw-dark-card", "sw-dark-blank", "sw-dark-badge");
+        continue;
+      }
+      if (!isFrame && el.closest("header, nav")) continue;
+      var r = el.getBoundingClientRect();
+      if (r.width < 100 || r.height < 22) continue;
+
+      var txt = (el.textContent || "").trim();
+      if (r.height < 130 && (txt.indexOf("Engine:") !== -1 || txt.indexOf("Mediabunny") !== -1)) {
+        el.classList.add("sw-dark-engine");
+        var kids = el.querySelectorAll("span, div, button, b, strong");
+        for (var j = 0; j < kids.length; j++) {
+          var kt = (kids[j].textContent || "").trim();
+          if (kt === "Ready" || kt === "Loading" || kt === "Busy") {
+            kids[j].classList.add("sw-dark-badge");
+          }
         }
         continue;
       }
-      var r = el.getBoundingClientRect();
-      if (r.width > 120 && r.height > 24 && isBrightWhite(getComputedStyle(el).backgroundColor)) {
-        if (!el.classList.contains("sw-dark-card")) el.classList.add("sw-dark-card");
-        if ((el.textContent || "").indexOf("Engine:") !== -1) {
-          var kids = el.querySelectorAll("span, div, button");
-          for (var j = 0; j < kids.length; j++) {
-            var t = (kids[j].textContent || "").trim();
-            if (t === "Ready" || t === "Loading" || t === "Busy") {
-              if (!kids[j].classList.contains("sw-dark-badge")) kids[j].classList.add("sw-dark-badge");
-            }
-          }
+
+      var cs = getComputedStyle(el);
+      if (isBrightWhite(cs.backgroundColor)) {
+        var hasMedia = !!el.querySelector("img, video, input, button, select");
+        if (txt.length === 0 && !hasMedia) {
+          el.classList.add("sw-dark-blank");
+        } else {
+          el.classList.add("sw-dark-card");
         }
+      }
+    }
+
+    if (!isFrame) {
+      var frames = document.querySelectorAll("iframe");
+      for (var f = 0; f < frames.length; f++) {
+        try {
+          if (frames[f].contentWindow) {
+            frames[f].contentWindow.postMessage({ type: "SW_THEME", dark: dark }, "*");
+          }
+        } catch (e) {}
       }
     }
   }
@@ -742,61 +853,108 @@ body{margin:0;background:transparent;color:var(--text);font-family:ui-sans-serif
       var el = nodes[i];
       if (el.children.length === 0 && (el.textContent || "").trim().toLowerCase() === "drop your videos here") {
         var box = el.parentElement;
-        if (box && !box.querySelector(".sw-v-upload-icon") && !box.querySelector("svg")) {
-          var icon = document.createElement("div");
-          icon.className = "sw-v-upload-icon";
-          icon.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
-          box.insertBefore(icon, el);
+        if (box && !box.querySelector(".sw-v-upload-icon")) {
+          var prev = el.previousElementSibling;
+          if (!prev || (!prev.querySelector("svg") && prev.tagName.toLowerCase() !== "svg")) {
+            var icon = document.createElement("div");
+            icon.className = "sw-v-upload-icon";
+            icon.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
+            box.insertBefore(icon, el);
+          }
         }
-        break;
       }
     }
   }
 
-  function sendHeight() {
-    if (!document.body || window.parent === window) return;
-    var maxB = 0;
-    var bTop = document.body.getBoundingClientRect().top;
-    var kids = document.body.children;
-    for (var i = 0; i < kids.length; i++) {
-      var el = kids[i];
-      var cs = getComputedStyle(el);
-      if (cs.display === "none" || cs.visibility === "hidden" || cs.position === "fixed") continue;
-      var r = el.getBoundingClientRect();
-      if (r.height > 0) {
-        var b = r.bottom - bTop + (parseFloat(cs.marginBottom) || 0);
-        if (b > maxB) maxB = b;
+  function fixSettingsUI() {
+    var selects = document.querySelectorAll("select");
+    for (var i = 0; i < selects.length; i++) {
+      var s = selects[i];
+      if (s.closest("header, nav")) continue;
+      var maxLen = 0;
+      for (var o = 0; o < s.options.length; o++) {
+        if (s.options[o].text.length > maxLen) maxLen = s.options[o].text.length;
+      }
+      if (maxLen <= 10) continue;
+      var row = s.parentElement;
+      if (row && row.children.length === 1 && row.parentElement) row = row.parentElement;
+      if (row) row.classList.add("sw-select-row");
+    }
+
+    var nums = document.querySelectorAll('input[type="number"]');
+    for (var n = 0; n < nums.length - 1; n++) {
+      var a = nums[n], b = nums[n + 1];
+      if (a.parentElement && a.parentElement === b.parentElement) {
+        var trimRow = a.parentElement.parentElement;
+        if (trimRow && (trimRow.textContent || "").indexOf("Trim") !== -1 && !trimRow.getAttribute("data-sw-trim-done")) {
+          trimRow.setAttribute("data-sw-trim-done", "1");
+          trimRow.classList.add("sw-select-row");
+          a.parentElement.classList.add("sw-trim-wrap");
+          var pair = [a, b], labels = ["Start (sec)", "End (sec)"];
+          for (var p = 0; p < 2; p++) {
+            var inp = pair[p];
+            inp.setAttribute("placeholder", labels[p]);
+            var box = document.createElement("div");
+            box.className = "sw-trim-box";
+            var lbl = document.createElement("span");
+            lbl.className = "sw-trim-lbl";
+            lbl.textContent = labels[p];
+            inp.parentElement.insertBefore(box, inp);
+            box.appendChild(lbl);
+            box.appendChild(inp);
+          }
+        }
       }
     }
-    var h = Math.max(200, Math.ceil(maxB + 20));
-    try {
-      window.parent.postMessage({ type: "SW_HEIGHT", height: h }, "*");
-    } catch (e) {}
+  }
+
+  function addPatchTag() {
+    if (isFrame || !document.body || document.getElementById("sw-v202-tag")) return;
+    var tag = document.createElement("div");
+    tag.id = "sw-v202-tag";
+    tag.style.cssText = "text-align:center;font-size:11px;opacity:0.55;padding:8px 0 14px;";
+    tag.textContent = "UI Patch v2.0.2 Active";
+    document.body.appendChild(tag);
+  }
+
+  function runAll() {
+    var d = detectDark();
+    applyDarkFixes(d);
+    addVideoIcon();
+    fixSettingsUI();
+    addPatchTag();
   }
 
   window.addEventListener("message", function (ev) {
-    if (ev.data && ev.data.type === "SW_THEME") {
-      document.documentElement.setAttribute("data-sw-dark", ev.data.dark ? "1" : "0");
-      fixDarkInside();
-      setTimeout(fixDarkInside, 80);
-      sendHeight();
+    var d = ev.data;
+    if (!d) return;
+    if (d.type === "SW_THEME") {
+      forcedFromParent = !!d.dark;
+      runAll();
+    } else if (d.type === "SW_PING_THEME" && !isFrame && ev.source) {
+      try {
+        ev.source.postMessage({ type: "SW_THEME", dark: detectDark() }, "*");
+      } catch (e) {}
     }
   });
 
   function init() {
-    addVideoIcon();
-    fixDarkInside();
-    sendHeight();
-    setTimeout(function () { fixDarkInside(); sendHeight(); }, 150);
-    setTimeout(function () { fixDarkInside(); sendHeight(); }, 500);
-    if (window.ResizeObserver && document.body) {
-      new ResizeObserver(function () { sendHeight(); }).observe(document.body);
+    if (isFrame) {
+      try { window.parent.postMessage({ type: "SW_PING_THEME" }, "*"); } catch (e) {}
     }
+    runAll();
+    setTimeout(runAll, 150);
+    setTimeout(runAll, 500);
+    setTimeout(runAll, 1200);
+    document.addEventListener("click", function () {
+      setTimeout(runAll, 60);
+      setTimeout(runAll, 260);
+    }, true);
     if (document.body) {
       new MutationObserver(function () {
-        fixDarkInside();
-        sendHeight();
-      }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "data-theme", "data-sw-dark"] });
+        applyDarkFixes(detectDark());
+        addVideoIcon();
+      }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "data-theme"] });
     }
   }
 
@@ -807,7 +965,7 @@ body{margin:0;background:transparent;color:var(--text);font-family:ui-sans-serif
   }
 })();
 </script>
-<!-- SW_V201_HOTFIX_END -->
+<!-- SW_V202_HOTFIX_END -->
 
 </body>
 </html>
