@@ -30,6 +30,11 @@ jobs:
             -storepass android -keypass android \
             -dname "CN=StarRemover, OU=App, O=StarRemover, L=Chennai, S=TN, C=IN"
 
+      - name: Install ImageMagick
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+
       - name: Generate launcher icon
         run: |
           mkdir -p app/src/main/res/mipmap-hdpi
