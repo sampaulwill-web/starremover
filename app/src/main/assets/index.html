@@ -169,7 +169,7 @@ dialog p{margin:12px 4px 8px;font-size:.85rem;color:var(--muted);text-align:cent
   <div class="s-inner">
     <svg viewBox="0 0 24 24"><path d="M12 1C12.9 8 16 11.1 23 12 16 12.9 12.9 16 12 23 11.1 16 8 12.9 1 12 8 11.1 11.1 8 12 1Z"/></svg>
     <b>SW StarRemover</b>
-    <span>Ultimate All-in-One · v2.0 Nebula</span>
+    <span>v3.0 MAGIC CORE · Offline AI Studio</span>
   </div>
 </div>
 
@@ -351,8 +351,9 @@ dialog p{margin:12px 4px 8px;font-size:.85rem;color:var(--muted);text-align:cent
 
       <div class="set-card">
         <h3 class="set-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg><span data-i18n="setAbout">About & Changelog</span></h3>
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="version-pill">v2.0 NEBULA</span><span style="color:var(--muted);font-size:.8rem">Ultimate All-in-One</span></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="version-pill">v3.0 MAGIC CORE</span><span style="color:var(--muted);font-size:.8rem">Ultimate All-in-One</span></div>
         <ul class="about-list">
+          <li><b>v3.0 Phase 1 Magic Core:</b> Live Before/After Slider, Full-Screen Magic Brush Eraser + 400% Loupe, 4-Corner Multi-Detect & 50-File Turbo Batch Queue</li>
           <li>Tier 1: Share Sheet, Gallery folders, WakeLock, Video Compare, Multi-Presets, Custom Mask</li>
           <li>Tier 2: Web Worker + OffscreenCanvas, Queue, Region Lock, Speed, Formats, EXIF scrub</li>
           <li>Tier 3: Tamil/English UI, History (IndexedDB), Zoom Loupe, Splash, Shortcuts</li>
@@ -566,7 +567,7 @@ dialog p{margin:12px 4px 8px;font-size:.85rem;color:var(--muted);text-align:cent
     const d=ev.data||{};
     if(d.type==='sw-height' && d.engine){
       const fr = d.engine==='image'?frameImage:frameVideo;
-      if(fr && d.height>120) fr.style.height=(d.height+8)+'px';
+      if(fr && d.height>120) fr.style.height=Math.ceil(d.height)+'px';
     }
     if(d.type==='sw-toast'){ showToast(d.text); }
     if(d.type==='sw-history-add'){ addHistory(d).catch(()=>{}); }
@@ -805,7 +806,7 @@ dialog p{margin:12px 4px 8px;font-size:.85rem;color:var(--muted);text-align:cent
   $('#viewer').addEventListener('click', e=>{ if(e.target===$('#viewer')) $('#viewer').close(); });
 
   // welcome toast
-  setTimeout(()=>showToast('SW StarRemover v2.0 NEBULA ready'), 1500);
+  setTimeout(()=>showToast('SW StarRemover v3.0 MAGIC CORE ready'), 1500);
 })();
 </script>
 
@@ -814,409 +815,679 @@ dialog p{margin:12px 4px 8px;font-size:.85rem;color:var(--muted);text-align:cent
 
 
 
-<!-- SW_V204_HOTFIX_START -->
-<style id="sw-v204-css">
-  iframe {
-    display: block !important;
-    width: 100% !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    border: 0 !important;
-    overflow: hidden !important;
+
+<!-- SW_V3_MAGIC_CORE_INDEX_START -->
+<style id="sw-v3-index-css">
+  /* Clean Mobile Settings Layout (Zero Text Clipping) */
+  @media (max-width: 580px) {
+    .set-card .row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .set-card .row:has(.switch) {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .set-card .row select {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+    .sw-trim-pair {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px !important;
+      width: 100%;
+    }
+    .sw-trim-pair input {
+      width: 100% !important;
+    }
   }
-  html[data-sw-dark="1"] iframe {
-    color-scheme: dark !important;
-    background: #0b1120 !important;
+  .sw-trim-col { display: flex; flex-direction: column; gap: 4px; }
+  .sw-trim-col span { font-size: .7rem; color: var(--muted); font-weight: 700; }
+
+  /* Full-Screen Native-Feel Magic Brush Studio Overlay (100vw x 100svh) */
+  #swBrushModal {
+    position: fixed;
+    inset: 0;
+    z-index: 9995;
+    display: flex;
+    flex-direction: column;
+    background: #070910;
+    color: #eef1f7;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
-  html[data-sw-frame="1"],
-  html[data-sw-frame="1"] body {
-    height: auto !important;
-    min-height: 0 !important;
-    overflow-x: hidden !important;
-    margin-bottom: 0 !important;
+  #swBrushModal[hidden] { display: none !important; }
+  .mb-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: max(10px, env(safe-area-inset-top, 10px)) 12px 10px;
+    background: rgba(15, 19, 34, 0.94);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    flex: none;
   }
-  html[data-sw-frame="1"][data-sw-synced="1"],
-  html[data-sw-frame="1"][data-sw-synced="1"] body {
-    overflow-y: hidden !important;
-  }
-  html[data-sw-dark="1"][data-sw-frame="1"],
-  html[data-sw-dark="1"][data-sw-frame="1"] body {
-    color-scheme: dark !important;
-    background: #0b1120 !important;
-    color: #e2e8f0 !important;
-  }
-  html[data-sw-dark="1"] .sw-dark-engine {
-    background: #161d31 !important;
-    background-image: none !important;
-    color: #e2e8f0 !important;
-    border: 1px solid #2b3554 !important;
-  }
-  html[data-sw-dark="1"] .sw-dark-engine * {
-    color: #e2e8f0 !important;
-  }
-  html[data-sw-dark="1"] .sw-dark-badge {
-    background: #1e293b !important;
-    background-image: none !important;
-    color: #4ade80 !important;
-    border: 1px solid #2e4a3d !important;
-  }
-  html[data-sw-dark="1"] .sw-dark-blank {
-    background: #0b1120 !important;
-    background-image: none !important;
-    border-color: transparent !important;
-    box-shadow: none !important;
-  }
-  .sw-v-upload-icon {
-    width: 56px;
-    height: 56px;
-    margin: 0 auto 14px auto;
-    border-radius: 14px;
-    background: rgba(99, 102, 241, 0.16);
-    border: 1px solid rgba(129, 140, 248, 0.25);
-    display: flex !important;
+  .mb-title { font-weight: 800; font-size: .92rem; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .mb-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mb-top-acts { display: flex; gap: 6px; flex: none; }
+  .mb-btn {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.08);
+    color: #eef1f7;
+    border-radius: 11px;
+    padding: 8px 12px;
+    font-size: .8rem;
+    font-weight: 750;
+    cursor: pointer;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: #818cf8;
+    gap: 5px;
+    min-height: 36px;
+  }
+  .mb-btn:disabled { opacity: .35; cursor: not-allowed; }
+  .mb-btn.primary {
+    border-color: transparent;
+    background: linear-gradient(135deg, #7c5cff, #37b8ff);
+    color: #fff;
+    box-shadow: 0 6px 20px -6px rgba(124, 92, 255, .75);
+  }
+  .mb-btn.ok {
+    border-color: transparent;
+    background: linear-gradient(135deg, #16a34a, #22c55e);
+    color: #fff;
+  }
+  .mb-btn.active {
+    border-color: #37b8ff;
+    background: rgba(55, 184, 255, 0.22);
+    color: #fff;
+  }
+  .mb-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(124, 92, 255, 0.08), transparent 65%),
+      #06080f;
+    touch-action: none;
+  }
+  .mb-canvas-wrap {
+    position: relative;
+    transform-origin: center center;
+    box-shadow: 0 18px 55px rgba(0, 0, 0, 0.7);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  #mbImgCanvas, #mbMaskCanvas {
+    display: block;
+    touch-action: none;
+  }
+  #mbMaskCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.62;
     pointer-events: none;
   }
-  @media (max-width: 640px) {
-    .sw-select-row {
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: stretch !important;
-      gap: 8px !important;
-    }
-    .sw-select-row select {
-      width: 100% !important;
-      max-width: 100% !important;
-      min-width: 0 !important;
-      box-sizing: border-box !important;
-    }
-    .sw-trim-wrap {
-      display: grid !important;
-      grid-template-columns: 1fr 1fr !important;
-      gap: 10px !important;
-      width: 100% !important;
-    }
-    .sw-trim-box {
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 4px !important;
-    }
-    .sw-trim-lbl {
-      font-size: 11px !important;
-      opacity: 0.78 !important;
-      font-weight: 600 !important;
-    }
-    .sw-trim-box input {
-      width: 100% !important;
-      box-sizing: border-box !important;
-    }
+  #mbLoupe {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    border: 3px solid #37b8ff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.25);
+    pointer-events: none;
+    z-index: 20;
+    display: none;
+    background: #000;
+  }
+  #mbLoupe.right { left: auto; right: 12px; }
+  .mb-pill {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(10, 14, 24, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: .74rem;
+    font-weight: 700;
+    color: #dbe3f3;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .mb-dock {
+    flex: none;
+    background: rgba(15, 19, 34, 0.96);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 10px 12px max(12px, env(safe-area-inset-bottom, 12px));
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .mb-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .mb-slider-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 170px;
+  }
+  .mb-slider-wrap input[type=range] { flex: 1; width: auto; accent-color: #7c5cff; }
+  .mb-dot-preview {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .mb-dot-preview i {
+    display: block;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #a855f7, #37b8ff);
+  }
+  .mb-seg {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .mb-seg button {
+    border: 0;
+    background: transparent;
+    color: #9ba6bc;
+    font-size: .74rem;
+    font-weight: 750;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .mb-seg button.active {
+    background: linear-gradient(135deg, #7c5cff, #37b8ff);
+    color: #fff;
   }
 </style>
-<script id="sw-v204-js">
+
+<div id="swBrushModal" hidden aria-modal="true" role="dialog">
+  <div class="mb-top">
+    <div class="mb-title">✨ <span id="mbTitle">Magic Brush Studio</span></div>
+    <div class="mb-top-acts">
+      <button class="mb-btn" id="mbCancel">✕</button>
+      <button class="mb-btn ok" id="mbApply">✓ Apply</button>
+    </div>
+  </div>
+
+  <div class="mb-stage" id="mbStage">
+    <div class="mb-canvas-wrap" id="mbWrap">
+      <canvas id="mbImgCanvas"></canvas>
+      <canvas id="mbMaskCanvas"></canvas>
+    </div>
+    <canvas id="mbLoupe" width="112" height="112"></canvas>
+    <div class="mb-pill" id="mbStatusPill">Paint over watermark or object with your finger</div>
+  </div>
+
+  <div class="mb-dock">
+    <div class="mb-row">
+      <div class="mb-slider-wrap">
+        <div class="mb-dot-preview"><i id="mbDot" style="width:14px;height:14px"></i></div>
+        <input type="range" id="mbSize" min="8" max="96" value="32">
+        <span id="mbSizeVal" style="font-size:.76rem;font-weight:800;min-width:34px;text-align:right">32px</span>
+      </div>
+      <div class="mb-seg" id="mbEngineSeg">
+        <button type="button" data-eng="fast" class="active">⚡ Fast</button>
+        <button type="button" data-eng="texture">🧠 Texture</button>
+      </div>
+    </div>
+
+    <div class="mb-row">
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        <button class="mb-btn active" id="mbModePaint">🖌 Paint</button>
+        <button class="mb-btn" id="mbModePan">✋ Pan</button>
+        <button class="mb-btn" id="mbZoomBtn">🔍 1×</button>
+        <button class="mb-btn" id="mbUndo" disabled>↶</button>
+        <button class="mb-btn" id="mbRedo" disabled>↷</button>
+        <button class="mb-btn" id="mbPeek">👁</button>
+      </div>
+      <button class="mb-btn primary" id="mbEraseBtn" disabled>✨ Erase Now</button>
+    </div>
+  </div>
+</div>
+
+<script src="sw-magic-core.js"></script>
+<script id="sw-v3-magic-studio">
 (function () {
-  var isFrame = false;
-  try { isFrame = (window.parent && window.parent !== window); } catch (e) {}
-  var forcedDark = null;
-  var lastSentH = 0;
+  'use strict';
+  const modal = document.getElementById('swBrushModal');
+  const stage = document.getElementById('mbStage');
+  const wrap = document.getElementById('mbWrap');
+  const imgCv = document.getElementById('mbImgCanvas');
+  const maskCv = document.getElementById('mbMaskCanvas');
+  const loupe = document.getElementById('mbLoupe');
+  const pill = document.getElementById('mbStatusPill');
+  const sizeInput = document.getElementById('mbSize');
+  const sizeVal = document.getElementById('mbSizeVal');
+  const dot = document.getElementById('mbDot');
+  const btnPaint = document.getElementById('mbModePaint');
+  const btnPan = document.getElementById('mbModePan');
+  const btnZoom = document.getElementById('mbZoomBtn');
+  const btnUndo = document.getElementById('mbUndo');
+  const btnRedo = document.getElementById('mbRedo');
+  const btnPeek = document.getElementById('mbPeek');
+  const btnErase = document.getElementById('mbEraseBtn');
+  const btnApply = document.getElementById('mbApply');
+  const btnCancel = document.getElementById('mbCancel');
+  const engSeg = document.getElementById('mbEngineSeg');
 
-  if (isFrame) {
-    document.documentElement.setAttribute("data-sw-frame", "1");
+  const imgCtx = imgCv.getContext('2d', { willReadFrequently: true });
+  const maskCtx = maskCv.getContext('2d', { willReadFrequently: true });
+  const loupeCtx = loupe.getContext('2d');
+
+  // Enhance trim labels cleanly in Settings
+  (function enhanceTrimUI() {
+    const ts = document.getElementById('setTrimStart');
+    const te = document.getElementById('setTrimEnd');
+    if (!ts || !te || !ts.parentElement || ts.dataset.v3Wrapped) return;
+    ts.dataset.v3Wrapped = '1';
+    const box = ts.parentElement;
+    box.classList.add('sw-trim-pair');
+    const pair = [
+      [ts, 'Start (sec)'],
+      [te, 'End (sec)']
+    ];
+    pair.forEach(function (item) {
+      const inp = item[0], lbl = item[1];
+      const col = document.createElement('div');
+      col.className = 'sw-trim-col';
+      const sp = document.createElement('span');
+      sp.textContent = lbl;
+      inp.placeholder = lbl;
+      box.insertBefore(col, inp);
+      col.appendChild(sp);
+      col.appendChild(inp);
+    });
+  })();
+
+  let state = null;
+
+  function setPill(txt) {
+    pill.textContent = txt;
   }
 
-  function parseRGB(str) {
-    var m = (str || "").match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
-    if (!m) return null;
-    var a = (m[4] === undefined) ? 1 : parseFloat(m[4]);
-    return { r: +m[1], g: +m[2], b: +m[3], a: a };
+  function updateTransform() {
+    if (!state) return;
+    wrap.style.transform =
+      'translate(' + state.panX.toFixed(1) + 'px,' + state.panY.toFixed(1) + 'px) scale(' + state.zoom + ')';
+    btnZoom.textContent = '🔍 ' + state.zoom + '×';
   }
 
-  function isBrightWhite(bgStr) {
-    var c = parseRGB(bgStr);
-    if (!c || c.a < 0.2) return false;
-    return c.r > 200 && c.g > 200 && c.b > 200;
+  function updateButtons() {
+    if (!state) return;
+    btnUndo.disabled = state.undoStack.length === 0;
+    btnRedo.disabled = state.redoStack.length === 0;
+    btnErase.disabled = !state.hasStroke || state.busy;
+    btnPaint.classList.toggle('active', state.tool === 'paint');
+    btnPan.classList.toggle('active', state.tool === 'pan');
   }
 
-  function detectDark() {
-    if (forcedDark !== null) return forcedDark;
-    var h = document.documentElement, b = document.body;
-    try {
-      if (isFrame && window.parent.document) {
-        var pm = window.parent.document.documentElement.getAttribute("data-sw-dark");
-        if (pm === "1") return true;
-        if (pm === "0") return false;
-      }
-    } catch (e) {}
+  function updateBrushPreview() {
+    const v = Number(sizeInput.value) || 32;
+    sizeVal.textContent = v + 'px';
+    const d = Math.max(6, Math.min(26, Math.round(v * 0.28)));
+    dot.style.width = d + 'px';
+    dot.style.height = d + 'px';
+  }
+  sizeInput.addEventListener('input', updateBrushPreview);
+  updateBrushPreview();
 
-    var ht = (h.getAttribute("data-theme") || "").toLowerCase();
-    var bt = b ? (b.getAttribute("data-theme") || "").toLowerCase() : "";
-    if (ht === "dark" || bt === "dark") return true;
-    if (ht === "light" || bt === "light") return false;
+  engSeg.addEventListener('click', function (e) {
+    const b = e.target.closest('button[data-eng]');
+    if (!b || !state) return;
+    state.engine = b.dataset.eng;
+    Array.from(engSeg.querySelectorAll('button')).forEach(function (x) {
+      x.classList.toggle('active', x === b);
+    });
+    setPill(state.engine === 'texture' ? 'Texture Match AI: best for grass, hair & patterns' : 'Fast Smart Fill: instant smooth + grain match');
+  });
 
-    if (h.classList.contains("dark") || h.classList.contains("dark-mode") ||
-        (b && (b.classList.contains("dark") || b.classList.contains("dark-mode")))) return true;
-    if (h.classList.contains("light") || h.classList.contains("light-mode") ||
-        (b && (b.classList.contains("light") || b.classList.contains("light-mode")))) return false;
+  btnPaint.onclick = function () { if (!state) return; state.tool = 'paint'; updateButtons(); setPill('Paint over watermark or object'); };
+  btnPan.onclick = function () { if (!state) return; state.tool = 'pan'; updateButtons(); setPill('Drag to move zoomed photo'); };
+  btnZoom.onclick = function () {
+    if (!state) return;
+    const levels = [1, 2, 3];
+    state.zoom = levels[(levels.indexOf(state.zoom) + 1) % levels.length];
+    if (state.zoom === 1) { state.panX = 0; state.panY = 0; }
+    updateTransform();
+  };
 
-    if (b) {
-      var bg = parseRGB(getComputedStyle(b).backgroundColor);
-      if (bg && bg.a > 0.2) {
-        return (0.299 * bg.r + 0.587 * bg.g + 0.114 * bg.b) < 128;
+  function clearMask() {
+    if (!state) return;
+    state.mask.fill(0);
+    state.bbox = null;
+    state.hasStroke = false;
+    maskCtx.clearRect(0, 0, state.w, state.h);
+    updateButtons();
+  }
+
+  function paintDisk(cx, cy, radius) {
+    const w = state.w, h = state.h;
+    const r = Math.max(2, Math.round(radius));
+    const r2 = r * r;
+    const x0 = Math.max(0, Math.floor(cx - r));
+    const x1 = Math.min(w - 1, Math.ceil(cx + r));
+    const y0 = Math.max(0, Math.floor(cy - r));
+    const y1 = Math.min(h - 1, Math.ceil(cy + r));
+    for (let y = y0; y <= y1; y++) {
+      const dy = y - cy;
+      const dy2 = dy * dy;
+      const row = y * w;
+      for (let x = x0; x <= x1; x++) {
+        const dx = x - cx;
+        if (dx * dx + dy2 <= r2) state.mask[row + x] = 1;
       }
     }
-    return false;
+    if (!state.bbox) state.bbox = { x0: x0, y0: y0, x1: x1, y1: y1 };
+    else {
+      if (x0 < state.bbox.x0) state.bbox.x0 = x0;
+      if (y0 < state.bbox.y0) state.bbox.y0 = y0;
+      if (x1 > state.bbox.x1) state.bbox.x1 = x1;
+      if (y1 > state.bbox.y1) state.bbox.y1 = y1;
+    }
+    maskCtx.fillStyle = '#a855f7';
+    maskCtx.beginPath();
+    maskCtx.arc(cx, cy, r, 0, Math.PI * 2);
+    maskCtx.fill();
+    state.hasStroke = true;
   }
 
-  function addVideoIcon() {
-    var nodes = document.querySelectorAll("h1, h2, h3, h4, h5, div, p, span, strong, b, label");
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      var txt = (el.textContent || "").trim().toLowerCase();
-      if (txt !== "drop your videos here") continue;
-
-      var innerMatch = false;
-      for (var c = 0; c < el.children.length; c++) {
-        if ((el.children[c].textContent || "").trim().toLowerCase() === txt) {
-          innerMatch = true;
-          break;
-        }
-      }
-      if (innerMatch) continue;
-
-      var box = el.parentElement;
-      if (!box || box.querySelector(".sw-v-upload-icon")) break;
-
-      var hasVisibleSvg = false;
-      var prev = el.previousElementSibling;
-      if (prev) {
-        var svg = (prev.tagName.toLowerCase() === "svg") ? prev : prev.querySelector("svg");
-        if (svg) {
-          var sr = svg.getBoundingClientRect();
-          var scs = getComputedStyle(svg);
-          if (sr.width >= 16 && sr.height >= 16 && scs.display !== "none" && scs.visibility !== "hidden" && scs.opacity !== "0") {
-            hasVisibleSvg = true;
-          }
-        }
-      }
-
-      if (!hasVisibleSvg) {
-        var icon = document.createElement("div");
-        icon.className = "sw-v-upload-icon";
-        icon.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
-        box.insertBefore(icon, el);
-      }
-      break;
+  function paintSegment(x0, y0, x1, y1, radius) {
+    const dist = Math.hypot(x1 - x0, y1 - y0);
+    const step = Math.max(1, radius * 0.35);
+    const steps = Math.max(1, Math.ceil(dist / step));
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      paintDisk(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, radius);
     }
   }
 
-  function measureAndSendHeight(force) {
-    if (!isFrame || !document.body) return;
-    try {
-      var b = document.body;
-      var bRect = b.getBoundingClientRect();
-      if (bRect.width < 50) return;
-
-      var maxB = 0;
-      var all = b.querySelectorAll("*");
-      for (var i = 0; i < all.length; i++) {
-        var el = all[i];
-        var tag = el.tagName;
-        if (tag === "SCRIPT" || tag === "STYLE" || tag === "LINK" || tag === "META" || tag === "OPTION") continue;
-        var cs = getComputedStyle(el);
-        if (cs.display === "none" || cs.visibility === "hidden" || cs.opacity === "0" || cs.position === "fixed") continue;
-        var r = el.getBoundingClientRect();
-        if (r.width < 2 || r.height < 2) continue;
-
-        var hasText = false;
-        for (var n = 0; n < el.childNodes.length; n++) {
-          if (el.childNodes[n].nodeType === 3 && el.childNodes[n].nodeValue.trim().length > 0) {
-            hasText = true;
-            break;
-          }
-        }
-
-        var isMedia = (tag === "IMG" && !!el.getAttribute("src")) ||
-                      (tag === "VIDEO" && !!(el.getAttribute("src") || el.currentSrc)) ||
-                      (tag === "CANVAS" && el.width > 0 && el.height > 0 && el.parentElement && (el.parentElement.textContent || "").trim().length > 0) ||
-                      tag === "BUTTON" || tag === "SELECT" || tag === "TEXTAREA" || tag === "PROGRESS" || tag === "SVG";
-
-        if (hasText || isMedia) {
-          var bot = r.bottom - bRect.top;
-          if (bot > maxB) maxB = bot;
-          var p = el.parentElement;
-          if (p && p !== b) {
-            var pr = p.getBoundingClientRect();
-            if (pr.height < 460 && (pr.bottom - r.bottom) > 0 && (pr.bottom - r.bottom) < 110) {
-              var pbot = pr.bottom - bRect.top;
-              if (pbot > maxB) maxB = pbot;
-            }
-          }
-        }
-      }
-
-      if (maxB < 120) return;
-      var targetH = Math.ceil(maxB + 22);
-      if (force || Math.abs(targetH - lastSentH) > 4) {
-        lastSentH = targetH;
-        window.parent.postMessage({ type: "SW_HEIGHT", height: targetH }, "*");
-      }
-    } catch (e) {}
+  function drawLoupe(ix, iy, clientX, clientY) {
+    if (!state) return;
+    const sr = stage.getBoundingClientRect();
+    loupe.style.display = 'block';
+    loupe.classList.toggle('right', clientX - sr.left < 145 && clientY - sr.top < 145);
+    const L = loupe.width;
+    const radiusImg = Math.max(16, Math.round(state.brushImgR * 2.2));
+    loupeCtx.clearRect(0, 0, L, L);
+    loupeCtx.fillStyle = '#05070d';
+    loupeCtx.fillRect(0, 0, L, L);
+    loupeCtx.imageSmoothingEnabled = true;
+    loupeCtx.drawImage(imgCv, ix - radiusImg, iy - radiusImg, radiusImg * 2, radiusImg * 2, 0, 0, L, L);
+    loupeCtx.save();
+    loupeCtx.globalAlpha = 0.55;
+    loupeCtx.drawImage(maskCv, ix - radiusImg, iy - radiusImg, radiusImg * 2, radiusImg * 2, 0, 0, L, L);
+    loupeCtx.restore();
+    // Draw live brush ring inside loupe
+    const brPx = (state.brushImgR / (radiusImg * 2)) * L;
+    loupeCtx.strokeStyle = '#37b8ff';
+    loupeCtx.lineWidth = 2;
+    loupeCtx.beginPath();
+    loupeCtx.arc(L / 2, L / 2, Math.max(3, brPx), 0, Math.PI * 2);
+    loupeCtx.stroke();
   }
 
-  function applySafeFixes() {
-    try {
-      if (!document.body) return;
-      var dark = detectDark();
-      var val = dark ? "1" : "0";
-      if (document.documentElement.getAttribute("data-sw-dark") !== val) {
-        document.documentElement.setAttribute("data-sw-dark", val);
-      }
-
-      var els = document.querySelectorAll("div, section, aside, canvas");
-      for (var i = 0; i < els.length; i++) {
-        var el = els[i];
-        if (!dark) {
-          el.classList.remove("sw-dark-engine", "sw-dark-blank", "sw-dark-badge");
-          continue;
-        }
-        var cs = getComputedStyle(el);
-        if (cs.position === "fixed") continue;
-        var r = el.getBoundingClientRect();
-        if (r.width < 120 || r.height < 24) continue;
-
-        var txt = (el.textContent || "").trim();
-        if (r.height < 140 && (txt.indexOf("Engine:") !== -1 || txt.indexOf("Mediabunny") !== -1)) {
-          el.classList.add("sw-dark-engine");
-          var kids = el.querySelectorAll("span, div, button, b, strong");
-          for (var j = 0; j < kids.length; j++) {
-            var kt = (kids[j].textContent || "").trim();
-            if (kt === "Ready" || kt === "Loading" || kt === "Busy") {
-              kids[j].classList.add("sw-dark-badge");
-            }
-          }
-        } else if (isBrightWhite(cs.backgroundColor)) {
-          var hasUI = !!el.querySelector("img, video, input, button, select");
-          if (txt.length === 0 && !hasUI) {
-            el.classList.add("sw-dark-blank");
-          }
-        }
-      }
-
-      addVideoIcon();
-
-      var selects = document.querySelectorAll("select");
-      for (var s = 0; s < selects.length; s++) {
-        var sel = selects[s];
-        var maxLen = 0;
-        for (var o = 0; o < sel.options.length; o++) {
-          if (sel.options[o].text.length > maxLen) maxLen = sel.options[o].text.length;
-        }
-        if (maxLen <= 10) continue;
-        var row = sel.parentElement;
-        if (row && row.children.length === 1 && row.parentElement) row = row.parentElement;
-        if (row) row.classList.add("sw-select-row");
-      }
-
-      var nums = document.querySelectorAll('input[type="number"]');
-      for (var n = 0; n < nums.length - 1; n++) {
-        var a = nums[n], b = nums[n + 1];
-        if (a.parentElement && a.parentElement === b.parentElement) {
-          var trimRow = a.parentElement.parentElement;
-          if (trimRow && (trimRow.textContent || "").indexOf("Trim") !== -1 && !trimRow.getAttribute("data-sw-trim-done")) {
-            trimRow.setAttribute("data-sw-trim-done", "1");
-            trimRow.classList.add("sw-select-row");
-            a.parentElement.classList.add("sw-trim-wrap");
-            var pair = [a, b], labels = ["Start (sec)", "End (sec)"];
-            for (var p = 0; p < 2; p++) {
-              var inp = pair[p];
-              inp.setAttribute("placeholder", labels[p]);
-              var tbox = document.createElement("div");
-              tbox.className = "sw-trim-box";
-              var lbl = document.createElement("span");
-              lbl.className = "sw-trim-lbl";
-              lbl.textContent = labels[p];
-              inp.parentElement.insertBefore(tbox, inp);
-              tbox.appendChild(lbl);
-              tbox.appendChild(inp);
-            }
-          }
-        }
-      }
-
-      if (!isFrame) {
-        var frames = document.querySelectorAll("iframe");
-        for (var f = 0; f < frames.length; f++) {
-          try {
-            if (frames[f].contentWindow) {
-              frames[f].contentWindow.postMessage({ type: "SW_THEME", dark: dark }, "*");
-              frames[f].contentWindow.postMessage({ type: "SW_MEASURE" }, "*");
-            }
-          } catch (e) {}
-        }
-      } else {
-        measureAndSendHeight(false);
-      }
-    } catch (e) {}
+  function clientToImage(clientX, clientY) {
+    const rc = imgCv.getBoundingClientRect();
+    const scaleX = state.w / rc.width;
+    const scaleY = state.h / rc.height;
+    return {
+      x: (clientX - rc.left) * scaleX,
+      y: (clientY - rc.top) * scaleY,
+      scale: (scaleX + scaleY) * 0.5
+    };
   }
 
-  window.addEventListener("message", function (ev) {
-    var d = ev.data;
-    if (!d) return;
-    if (d.type === "SW_THEME" && isFrame) {
-      forcedDark = !!d.dark;
-      applySafeFixes();
-    } else if (d.type === "SW_MEASURE" && isFrame) {
-      measureAndSendHeight(true);
-    } else if (d.type === "SW_HEIGHT_ACK" && isFrame) {
-      document.documentElement.setAttribute("data-sw-synced", "1");
-    } else if (d.type === "SW_PING" && !isFrame && ev.source) {
+  let activePtr = null;
+  let lastPt = null;
+
+  stage.addEventListener('pointerdown', function (e) {
+    if (!state || state.busy) return;
+    stage.setPointerCapture(e.pointerId);
+    activePtr = e.pointerId;
+    if (state.tool === 'pan') {
+      lastPt = { x: e.clientX, y: e.clientY };
+      return;
+    }
+    const p = clientToImage(e.clientX, e.clientY);
+    if (p.x < -20 || p.y < -20 || p.x > state.w + 20 || p.y > state.h + 20) return;
+    const uiRadius = (Number(sizeInput.value) || 32) * 0.5;
+    state.brushImgR = Math.max(3, uiRadius * p.scale);
+    paintDisk(p.x, p.y, state.brushImgR);
+    drawLoupe(p.x, p.y, e.clientX, e.clientY);
+    lastPt = p;
+    updateButtons();
+  });
+
+  stage.addEventListener('pointermove', function (e) {
+    if (!state || activePtr !== e.pointerId || !lastPt) return;
+    if (state.tool === 'pan') {
+      state.panX += e.clientX - lastPt.x;
+      state.panY += e.clientY - lastPt.y;
+      lastPt = { x: e.clientX, y: e.clientY };
+      updateTransform();
+      return;
+    }
+    const p = clientToImage(e.clientX, e.clientY);
+    paintSegment(lastPt.x, lastPt.y, p.x, p.y, state.brushImgR);
+    drawLoupe(p.x, p.y, e.clientX, e.clientY);
+    lastPt = p;
+  });
+
+  function endPointer(e) {
+    if (activePtr !== e.pointerId) return;
+    activePtr = null;
+    lastPt = null;
+    loupe.style.display = 'none';
+    if (state && state.hasStroke) {
+      setPill('Tap "✨ Erase Now" to clean painted area');
+    }
+  }
+  stage.addEventListener('pointerup', endPointer);
+  stage.addEventListener('pointercancel', endPointer);
+
+  btnErase.onclick = function () {
+    if (!state || !state.hasStroke || state.busy) return;
+    state.busy = true;
+    updateButtons();
+    setPill(state.engine === 'texture' ? '🧠 Synthesizing texture...' : '⚡ Erasing & matching film grain...');
+    setTimeout(function () {
       try {
-        ev.source.postMessage({ type: "SW_THEME", dark: detectDark() }, "*");
-        ev.source.postMessage({ type: "SW_MEASURE" }, "*");
-      } catch (e) {}
-    } else if (d.type === "SW_HEIGHT" && !isFrame && ev.source) {
-      var frames = document.querySelectorAll("iframe");
-      for (var i = 0; i < frames.length; i++) {
-        if (frames[i].contentWindow === ev.source) {
-          var h = Math.max(180, Math.ceil(Number(d.height) || 260));
-          frames[i].style.setProperty("height", h + "px", "important");
-          frames[i].style.setProperty("min-height", "0px", "important");
-          try { ev.source.postMessage({ type: "SW_HEIGHT_ACK" }, "*"); } catch (e) {}
-          break;
+        const cur = imgCtx.getImageData(0, 0, state.w, state.h);
+        // Push snapshot to undo stack (max 10 steps for RAM safety)
+        state.undoStack.push(new Uint8ClampedArray(cur.data));
+        if (state.undoStack.length > 10) state.undoStack.shift();
+        state.redoStack.length = 0;
+
+        const res = window.SWMagic.inpaintBrushMask(cur.data, state.w, state.h, state.mask, state.bbox, state.engine);
+        if (res && res.ok) {
+          imgCtx.putImageData(cur, 0, 0);
+          state.edited = true;
+          clearMask();
+          setPill('✓ Erased cleanly in ' + res.timeMs + 'ms · Paint more or tap Apply');
+        } else {
+          setPill('Paint directly on the area to erase');
         }
+      } catch (err) {
+        setPill('Erase failed: ' + err);
       }
-    }
+      state.busy = false;
+      updateButtons();
+    }, 20);
+  };
+
+  btnUndo.onclick = function () {
+    if (!state || !state.undoStack.length) return;
+    const cur = imgCtx.getImageData(0, 0, state.w, state.h);
+    state.redoStack.push(new Uint8ClampedArray(cur.data));
+    const prev = state.undoStack.pop();
+    imgCtx.putImageData(new ImageData(prev, state.w, state.h), 0, 0);
+    clearMask();
+    setPill('Undone');
+  };
+
+  btnRedo.onclick = function () {
+    if (!state || !state.redoStack.length) return;
+    const cur = imgCtx.getImageData(0, 0, state.w, state.h);
+    state.undoStack.push(new Uint8ClampedArray(cur.data));
+    const next = state.redoStack.pop();
+    imgCtx.putImageData(new ImageData(next, state.w, state.h), 0, 0);
+    clearMask();
+    setPill('Redone');
+  };
+
+  // Hold Peek Original
+  let peekSaved = null;
+  function startPeek() {
+    if (!state || !state.origData || peekSaved) return;
+    peekSaved = imgCtx.getImageData(0, 0, state.w, state.h);
+    imgCtx.putImageData(state.origData, 0, 0);
+    maskCv.style.opacity = '0';
+    setPill('Showing ORIGINAL photo');
+  }
+  function stopPeek() {
+    if (!state || !peekSaved) return;
+    imgCtx.putImageData(peekSaved, 0, 0);
+    peekSaved = null;
+    maskCv.style.opacity = '0.62';
+    setPill('Back to cleaned view');
+  }
+  btnPeek.addEventListener('pointerdown', startPeek);
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+    btnPeek.addEventListener(ev, stopPeek);
   });
 
-  function start() {
-    if (isFrame) {
-      try { window.parent.postMessage({ type: "SW_PING" }, "*"); } catch (e) {}
-      setInterval(function () { measureAndSendHeight(false); }, 400);
+  function closeModal() {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    state = null;
+  }
+  btnCancel.onclick = closeModal;
+
+  btnApply.onclick = function () {
+    if (!state) return;
+    const id = state.id;
+    const srcWin = state.sourceWin;
+    btnApply.disabled = true;
+    setPill('Saving brushed photo...');
+    imgCv.toBlob(function (blob) {
+      btnApply.disabled = false;
+      if (blob && srcWin) {
+        try {
+          srcWin.postMessage({ type: 'sw-brush-result', id: id, cleanBlob: blob }, '*');
+        } catch (e) {}
+      }
+      closeModal();
+    }, 'image/png', 1);
+  };
+
+  async function openStudio(d, sourceWin) {
+    try {
+      const cleanBmp = await createImageBitmap(d.cleanBlob || d.origBlob);
+      const origBmp = d.origBlob ? await createImageBitmap(d.origBlob) : null;
+      const w = cleanBmp.width, h = cleanBmp.height;
+      imgCv.width = maskCv.width = w;
+      imgCv.height = maskCv.height = h;
+      imgCtx.drawImage(cleanBmp, 0, 0);
+
+      let origData = null;
+      if (origBmp) {
+        const oc = document.createElement('canvas');
+        oc.width = w; oc.height = h;
+        const octx = oc.getContext('2d');
+        octx.drawImage(origBmp, 0, 0, w, h);
+        origData = octx.getImageData(0, 0, w, h);
+        origBmp.close && origBmp.close();
+      }
+      cleanBmp.close && cleanBmp.close();
+
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+
+      // Fit canvas neatly inside stage
+      const sr = stage.getBoundingClientRect();
+      const maxW = Math.max(200, sr.width - 20);
+      const maxH = Math.max(200, sr.height - 56);
+      const fitScale = Math.min(maxW / w, maxH / h);
+      const dispW = Math.max(120, Math.round(w * fitScale));
+      const dispH = Math.max(120, Math.round(h * fitScale));
+      imgCv.style.width = dispW + 'px';
+      imgCv.style.height = dispH + 'px';
+      wrap.style.width = dispW + 'px';
+      wrap.style.height = dispH + 'px';
+
+      document.getElementById('mbTitle').textContent = (d.name || 'Magic Brush Studio');
+      state = {
+        id: d.id,
+        sourceWin: sourceWin,
+        w: w,
+        h: h,
+        mask: new Uint8Array(w * h),
+        bbox: null,
+        hasStroke: false,
+        edited: false,
+        busy: false,
+        tool: 'paint',
+        engine: 'fast',
+        zoom: 1,
+        panX: 0,
+        panY: 0,
+        brushImgR: 20,
+        origData: origData,
+        undoStack: [],
+        redoStack: []
+      };
+      maskCtx.clearRect(0, 0, w, h);
+      Array.from(engSeg.querySelectorAll('button')).forEach(function (x) {
+        x.classList.toggle('active', x.dataset.eng === 'fast');
+      });
+      updateTransform();
+      updateButtons();
+      setPill(d.lang === 'ta' ? 'அழிக்க வேண்டிய இடத்தில் விரலால் தேய்க்கவும்' : 'Paint over watermark or object with your finger');
+    } catch (err) {
+      console.error('Magic Brush open failed:', err);
     }
-    setTimeout(applySafeFixes, 40);
-    setTimeout(applySafeFixes, 300);
-    setTimeout(applySafeFixes, 900);
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start);
-  } else {
-    start();
-  }
-
-  window.addEventListener("load", function () {
-    setTimeout(applySafeFixes, 120);
-    if (isFrame) setTimeout(function () { measureAndSendHeight(true); }, 250);
+  window.addEventListener('message', function (ev) {
+    const d = ev.data || {};
+    if (d.type === 'sw-open-brush' && (d.cleanBlob || d.origBlob)) {
+      openStudio(d, ev.source);
+    }
   });
-
-  document.addEventListener("click", function () {
-    setTimeout(applySafeFixes, 30);
-    setTimeout(applySafeFixes, 220);
-  }, true);
 })();
 </script>
-<!-- SW_V204_HOTFIX_END -->
+<!-- SW_V3_MAGIC_CORE_INDEX_END -->
 
 </body>
 </html>

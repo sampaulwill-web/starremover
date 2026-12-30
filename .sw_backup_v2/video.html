@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SW StarRemover - Videos</title>
+<style>
+:root{
+  --bg:transparent; --surface:rgba(255,255,255,.045); --surface2:rgba(255,255,255,.08);
+  --border:rgba(255,255,255,.11); --text:#eef1f7; --muted:#8b95ab; --accent:#7c5cff;
+  --accent2:#37b8ff; --ok:#4ade80; --warn:#ffb020; --danger:#ff6b6b;
+  --ease:cubic-bezier(.4,0,.2,1);
+}
+:root[data-theme="light"]{
+  --surface:rgba(255,255,255,.82); --surface2:rgba(12,20,40,.04);
+  --border:rgba(12,20,40,.14); --text:#0d1220; --muted:#5f6a80;
+  --accent:#5b3df5; --accent2:#0ea5e9; --ok:#16a34a; --warn:#c2740a; --danger:#dc2626;
+}
+*{box-sizing:border-box}
+body{margin:0;background:transparent;color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.5}
+.wrap{padding:0 0 14px 0}
+.status-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--border);background:var(--surface);border-radius:14px;margin-bottom:12px;font-size:.82rem;color:var(--muted)}
+.status-bar b{color:var(--text)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);font-size:.75rem;font-weight:700;color:var(--text)}
+.badge.ok{color:var(--ok);border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.1)}
+.badge.warn{color:var(--warn);border-color:rgba(255,176,32,.35);background:rgba(255,176,32,.1)}
+.badge.err{color:var(--danger);border-color:rgba(255,107,107,.35);background:rgba(255,107,107,.1)}
+.legacy-frame{width:100%;border:0;display:block;background:transparent;min-height:220px}
+.compare-card{margin-top:16px;padding:14px;border-radius:18px;border:1px solid var(--border);background:var(--surface);box-shadow:0 12px 34px rgba(0,0,0,.3);animation:rise .3s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.compare-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.compare-name{font-weight:700;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:65%}
+.vcmp{position:relative;border-radius:14px;overflow:hidden;background:#000;line-height:0;box-shadow:inset 0 0 0 1px var(--border)}
+.vcmp video{display:block;width:100%;height:auto}
+.vcmp .v-after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--pos,50%))}
+.vcmp .v-after video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.vcmp .v-handle{position:absolute;top:0;bottom:0;left:var(--pos,50%);width:2px;background:#fff;transform:translateX(-1px);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 16px rgba(255,255,255,.5);pointer-events:none}
+.vcmp .v-lbl{position:absolute;top:10px;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;pointer-events:none}
+.vcmp .v-lbl.l{left:10px}.vcmp .v-lbl.r{right:10px}
+.vslider{width:100%;margin:10px 0 4px;accent-color:var(--accent)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-weight:700;font-size:.88rem;cursor:pointer;text-decoration:none;transition:all .18s var(--ease)}
+.btn:hover{background:rgba(255,255,255,.13);transform:translateY(-1px)}
+.btn.primary{border-color:transparent;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 24px -10px var(--accent)}
+.btn.sm{min-height:36px;padding:7px 12px;font-size:.82rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.note{font-size:.78rem;color:var(--muted);margin:8px 2px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="status-bar">
+    <span>Engine: <b>Mediabunny Legacy + SW Transcode</b></span>
+    <span id="queueBadge" class="badge">Ready</span>
+  </div>
+  <iframe id="legacyFrame" class="legacy-frame" src="video-legacy.html" title="Video engine"></iframe>
+  <div id="compareHost"></div>
+</div>
+<script>
+(function(){
+  const ENGINE='video';
+  const legacy = document.getElementById('legacyFrame');
+  const compareHost = document.getElementById('compareHost');
+  const queueBadge = document.getElementById('queueBadge');
+
+  let settings = { preset:'gemini', videoFormat:'mp4', videoRes:'original', videoSpeed:'normal',
+    trimStart:0, trimEnd:0, exifScrub:true, keepScreenOn:true, autoHistory:true,
+    aiInpaintLevel:0, aiUpscale:1, saveFolder:'movies', lang:'en', customMask:null, regionLock:'auto' };
+
+  let trackedFiles = [];
+  let doneCount = 0;
+  let keepTimer = null;
+  let MB_READY = null;
+  let mbLoaded = false;
+
+  function post(msg){ try{ window.parent.postMessage(msg,'*'); }catch(e){} }
+  function toast(t){ post({type:'sw-toast', text:t}); }
+  function setQueue(text, cls){ queueBadge.textContent=text; queueBadge.className='badge '+(cls||''); }
+
+  function keepAwake(on){
+    if(!settings.keepScreenOn) return;
+    post({type:'sw-keep-awake', engine:ENGINE, on:on});
+    clearTimeout(keepTimer);
+    if(on) keepTimer=setTimeout(()=>post({type:'sw-keep-awake', engine:ENGINE, on:false}), 15*60*1000);
+  }
+
+  async function saveBlobChunked(blob, filename, folder){
+    if(window.Android && window.Android.startFile){
+      const CHUNK=256*1024;
+      const buf=await blob.arrayBuffer();
+      const bytes=new Uint8Array(buf);
+      window.Android.startFile(filename, blob.type||'application/octet-stream', bytes.length, folder||'movies');
+      for(let i=0;i<bytes.length;i+=CHUNK){
+        const slice=bytes.subarray(i,Math.min(i+CHUNK,bytes.length));
+        let bin='';
+        for(let j=0;j<slice.length;j++) bin+=String.fromCharCode(slice[j]);
+        window.Android.appendChunk(btoa(bin));
+        if(i%(1024*1024)<CHUNK) await new Promise(r=>setTimeout(r,0));
+      }
+      window.Android.finishFile();
+      return true;
+    }
+    const a=document.createElement('a'); const url=URL.createObjectURL(blob);
+    a.href=url; a.download=filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+    return true;
+  }
+
+  // Load MB bundle (extracted from original video engine)
+  async function ensureMB(){
+    if(MB_READY) return MB_READY;
+    MB_READY = (async()=>{
+      try{
+        const txt = await (await fetch('mb.js')).text();
+        try { (0,eval)(txt); } catch(e) { console.warn('MB eval error', e); }
+        if(window.MB || (typeof MB !== 'undefined')) { mbLoaded = true; return window.MB || MB; }
+      }catch(e){ console.warn('MB load failed', e); }
+      return null;
+    })();
+    return MB_READY;
+  }
+
+  function pickOutFmt(MB, webm){
+    const F = webm ? (MB.WebMOutputFormat || MB.WEBM) : (MB.Mp4OutputFormat || MB.MP4);
+    try { return new F(); } catch(e) { return F; }
+  }
+  function makeVideoSource(MB, codec, bitrate, w, h){
+    const opts = [
+      { codec, bitrate, width:w, height:h, framerate:30 },
+      { codec, bitrate, width:w, height:h },
+      { codec, bitrate },
+      { codec }
+    ];
+    for(const o of opts){ try{ return new MB.VideoSampleSource(o); }catch(e){} }
+    return null;
+  }
+  function makeSample(MB, canvas, t, dur){
+    const V = MB.VideoSample;
+    const attempts = [
+      ()=> new V(canvas, { timestamp:t, duration:dur }),
+      ()=> new V(canvas, { timestamp:t }),
+      ()=> new V(canvas)
+    ];
+    for(const fn of attempts){ try{ const s=fn(); if(s) return s; }catch(e){} }
+    return null;
+  }
+  function drawSampleToCtx(sample, ctx, w, h){
+    try{ if(typeof sample.draw==='function'){ sample.draw(ctx,0,0,w,h); return true; } }catch(e){}
+    try{ if(typeof sample.toCanvas==='function'){ const c=sample.toCanvas(); ctx.drawImage(c,0,0,w,h); return true; } }catch(e){}
+    try{ if(sample.image){ ctx.drawImage(sample.image,0,0,w,h); return true; } }catch(e){}
+    try{ if(typeof sample.toVideoFrame==='function'){ const vf=sample.toVideoFrame(); ctx.drawImage(vf,0,0,w,h); vf.close&&vf.close(); return true; } }catch(e){}
+    return false;
+  }
+
+  // ===== GIF encoder (uniform 6x6x6 palette) =====
+  function buildGifPaletteLut(){
+    const lut=new Uint8Array(32768);
+    const pal=[];
+    for(let r=0;r<6;r++) for(let g=0;g<6;g++) for(let b=0;b<6;b++) pal.push([r*51,g*51,b*51]);
+    for(let r=0;r<32;r++) for(let g=0;g<32;g++) for(let b=0;b<32;b++){
+      const rr=Math.round(r*255/31), gg=Math.round(g*255/31), bb=Math.round(b*255/31);
+      let best=0, bd=1e9;
+      for(let i=0;i<216;i++){
+        const p=pal[i];
+        const d=(rr-p[0])**2+(gg-p[1])**2+(bb-p[2])**2;
+        if(d<bd){ bd=d; best=i; }
+      }
+      lut[(r<<10)|(g<<5)|b]=best;
+    }
+    return {lut,pal};
+  }
+  function lzwEncode(indices, minCodeSize){
+    const clearCode=1<<minCodeSize;
+    const eoiCode=clearCode+1;
+    let codeSize=minCodeSize+1;
+    let nextCode=eoiCode+1;
+    const dict=new Map();
+    const out=[];
+    let cur=0, curBits=0;
+    function emit(code, size){
+      cur |= code << curBits;
+      curBits += size;
+      while(curBits>=8){
+        out.push(cur & 255);
+        cur >>>= 8;
+        curBits -= 8;
+      }
+    }
+    emit(clearCode, codeSize);
+    let prefix = indices[0];
+    for(let i=1;i<indices.length;i++){
+      const k=indices[i];
+      const key=(prefix<<8)|k;
+      if(dict.has(key)){ prefix=dict.get(key); }
+      else {
+        emit(prefix, codeSize);
+        if(nextCode < 4096){
+          dict.set(key, nextCode++);
+          if(nextCode === (1<<codeSize) && codeSize<12) codeSize++;
+        } else {
+          emit(clearCode, codeSize);
+          dict.clear();
+          codeSize=minCodeSize+1;
+          nextCode=eoiCode+1;
+        }
+        prefix=k;
+      }
+    }
+    emit(prefix, codeSize);
+    emit(eoiCode, codeSize);
+    if(curBits>0) out.push(cur & 255);
+    const block=[];
+    for(let i=0;i<out.length;i+=255){
+      const chunk=out.slice(i,i+255);
+      block.push(chunk.length, ...chunk);
+    }
+    block.push(0);
+    return block;
+  }
+  function encodeGif(frames, w, h, delayCs){
+    const {lut} = buildGifPaletteLut();
+    const bytes=[];
+    function pushStr(s){ for(let i=0;i<s.length;i++) bytes.push(s.charCodeAt(i)); }
+    function push16(v){ bytes.push(v&255, (v>>8)&255); }
+    pushStr('GIF89a');
+    push16(w); push16(h);
+    bytes.push(0xF7, 0, 0); // global palette 256 colors
+    for(let r=0;r<6;r++) for(let g=0;g<6;g++) for(let b=0;b<6;b++){ bytes.push(r*51,g*51,b*51); }
+    for(let i=216;i<256;i++) bytes.push(0,0,0);
+    for(const fr of frames){
+      // frame indices already mapped to 0..215
+      // Graphic Control Extension
+      bytes.push(0x21, 0xF9, 4, 0x04, delayCs & 255, (delayCs>>8)&255, 0, 0);
+      // Image Descriptor
+      bytes.push(0x2C, 0,0,0,0);
+      push16(w); push16(h);
+      bytes.push(0);
+      bytes.push(8); // LZW min code size
+      const lzw=lzwEncode(fr, 8);
+      for(const b of lzw) bytes.push(b);
+    }
+    bytes.push(0x3B);
+    return new Blob([new Uint8Array(bytes)], {type:'image/gif'});
+  }
+
+  async function makeGifFromVideo(file, MB, settings){
+    const input = new MB.Input({ formats:[MB.MP4, MB.WEBM, MB.QTFF].filter(Boolean), source:new MB.BlobSource(file) });
+    const track = await Promise.resolve(input.getPrimaryVideoTrack ? input.getPrimaryVideoTrack() : (input.getVideoTracks ? input.getVideoTracks()[0] : null));
+    if(!track) throw new Error('No video track');
+    const duration = track.duration || 10;
+    const trimStart = Math.max(0, Number(settings.trimStart)||0);
+    let trimEnd = Number(settings.trimEnd)||0;
+    if(!trimEnd || trimEnd<=trimStart) trimEnd = duration;
+    trimEnd = Math.min(trimEnd, duration);
+    const maxW = 480;
+    const scale = Math.min(1, maxW / (track.displayWidth || track.width || 640));
+    const w = Math.max(2, Math.round((track.displayWidth||track.width||640)*scale));
+    const h = Math.max(2, Math.round((track.displayHeight||track.height||360)*scale));
+    const fps = 8;
+    const step = 1/fps;
+    const {lut} = buildGifPaletteLut();
+    const frames = [];
+    const canvas = new OffscreenCanvas ? new OffscreenCanvas(w,h) : document.createElement('canvas');
+    canvas.width=w; canvas.height=h;
+    const ctx = canvas.getContext('2d', {willReadFrequently:true});
+    const sink = new MB.VideoSampleSink(track);
+    const iter = sink.samples ? sink.samples() : sink;
+    let lastT = -999;
+    for await (const sample of iter){
+      const t = sample.timestamp;
+      if(t < trimStart){ sample.close && sample.close(); continue; }
+      if(t > trimEnd){ sample.close && sample.close(); break; }
+      if(t - lastT < step - 1e-3){ sample.close && sample.close(); continue; }
+      lastT = t;
+      const ok = drawSampleToCtx(sample, ctx, w, h);
+      sample.close && sample.close();
+      if(!ok) continue;
+      const img = ctx.getImageData(0,0,w,h).data;
+      const idx = new Uint8Array(w*h);
+      for(let i=0;i<w*h;i++){
+        const r=img[i*4]>>3, g=img[i*4+1]>>3, b=img[i*4+2]>>3;
+        idx[i]=lut[(r<<10)|(g<<5)|b];
+      }
+      frames.push(idx);
+      if(frames.length >= fps*15) break; // cap 15 sec
+    }
+    if(!frames.length) throw new Error('No frames for GIF');
+    return encodeGif(frames, w, h, Math.round(100/fps));
+  }
+
+  // ===== MB video pipeline (transcode and/or frame processing) =====
+  async function processVideoMB(file, settings, frameHook){
+    const MB = await ensureMB();
+    if(!MB) throw new Error('Mediabunny not available');
+
+    const input = new MB.Input({ formats:[MB.MP4, MB.WEBM, MB.QTFF].filter(Boolean), source:new MB.BlobSource(file) });
+    const videoTrack = await Promise.resolve(input.getPrimaryVideoTrack ? input.getPrimaryVideoTrack() : (input.getVideoTracks ? input.getVideoTracks()[0] : null));
+    if(!videoTrack) throw new Error('No video track');
+    const audioTrack = await Promise.resolve(input.getPrimaryAudioTrack ? input.getPrimaryAudioTrack() : null);
+
+    const srcW = videoTrack.displayWidth || videoTrack.width || 640;
+    const srcH = videoTrack.displayHeight || videoTrack.height || 360;
+    let outW=srcW, outH=srcH;
+    if(settings.videoRes==='1080'){ const k=Math.min(1, 1920/srcW, 1080/srcH); outW=Math.round(srcW*k); outH=Math.round(srcH*k); }
+    else if(settings.videoRes==='720'){ const k=Math.min(1, 1280/srcW, 720/srcH); outW=Math.round(srcW*k); outH=Math.round(srcH*k); }
+    else if(settings.videoRes==='50'){ outW=Math.round(srcW/2); outH=Math.round(srcH/2); }
+
+    const wantWebm = settings.videoFormat==='webm';
+    const codec = wantWebm ? 'vp9' : 'avc';
+    const bitrate = Math.min(30000000, Math.max(4000000, Math.round(outW*outH*30*0.16)));
+
+    const outFmt = pickOutFmt(MB, wantWebm);
+    const target = new MB.BufferTarget();
+    const output = new MB.Output({ format: outFmt, target });
+    const vs = makeVideoSource(MB, codec, bitrate, outW, outH);
+    if(!vs) throw new Error('Cannot create VideoSampleSource');
+    try { output.addVideoTrack(vs, { frameRate:30 }); } catch(e) { output.addVideoTrack(vs); }
+
+    let as = null;
+    if(audioTrack){
+      try { as = new MB.EncodedAudioPacketSource(audioTrack.codec); } catch(e) {
+        try { as = new MB.EncodedAudioPacketSource({ codec: audioTrack.codec }); } catch(e2) {}
+      }
+      if(as){ try { output.addAudioTrack(as); } catch(e) {} }
+    }
+
+    await output.start();
+
+    const canvas = new OffscreenCanvas ? new OffscreenCanvas(outW,outH) : document.createElement('canvas');
+    canvas.width=outW; canvas.height=outH;
+    const ctx = canvas.getContext('2d', {willReadFrequently:true});
+
+    const duration = videoTrack.duration || 0;
+    const trimStart = Math.max(0, Number(settings.trimStart)||0);
+    let trimEnd = Number(settings.trimEnd)||0;
+    if(!trimEnd || trimEnd<=trimStart) trimEnd = duration || 1e9;
+    trimEnd = duration ? Math.min(trimEnd, duration) : trimEnd;
+
+    const speed = settings.videoSpeed || 'normal';
+    const minDelta = speed==='turbo' ? 1/10 : (speed==='fast' ? 1/15 : 0);
+    let lastT = -999;
+
+    const sink = new MB.VideoSampleSink(videoTrack);
+    const iter = sink.samples ? sink.samples() : sink;
+    let count=0;
+    for await (const sample of iter){
+      const t = sample.timestamp;
+      if(t < trimStart){ sample.close && sample.close(); continue; }
+      if(t > trimEnd){ sample.close && sample.close(); break; }
+      if(minDelta>0 && (t - lastT) < minDelta - 1e-3){ sample.close && sample.close(); continue; }
+      lastT = t;
+
+      const ok = drawSampleToCtx(sample, ctx, outW, outH);
+      const dur = sample.duration || (1/30);
+      sample.close && sample.close();
+      if(!ok) continue;
+
+      if(frameHook){
+        try { frameHook(canvas, ctx, t); } catch(e) {}
+      }
+
+      const ns = makeSample(MB, canvas, t, dur);
+      if(!ns) throw new Error('Cannot create VideoSample from canvas');
+      await Promise.resolve(vs.add(ns));
+      ns.close && ns.close();
+      count++;
+    }
+
+    // copy audio packets (best-effort)
+    if(as && audioTrack){
+      try{
+        const asink = new MB.EncodedPacketSink(audioTrack);
+        const aiter = asink.packets ? asink.packets() : asink;
+        for await (const pkt of aiter){
+          const pt = pkt.timestamp || 0;
+          if(pt < trimStart) continue;
+          if(pt > trimEnd) break;
+          await Promise.resolve(as.add(pkt));
+        }
+      }catch(e){ console.warn('Audio copy skipped', e); }
+    }
+
+    await output.finalize();
+    const buffer = target.buffer;
+    if(!buffer) throw new Error('Empty output buffer');
+    return { blob: new Blob([buffer], {type: wantWebm?'video/webm':'video/mp4'}), mime: wantWebm?'video/webm':'video/mp4', ext: wantWebm?'webm':'mp4', frames:count };
+  }
+
+  async function transcodeVideo(blob, originalName, settings){
+    const MB = await ensureMB();
+    if(!MB) return { blob, ext:'mp4', mime:'video/mp4', note:'MB unavailable' };
+    if(settings.videoFormat==='gif'){
+      try{
+        const gif = await makeGifFromVideo(blob, MB, settings);
+        return { blob:gif, ext:'gif', mime:'image/gif', note:'GIF' };
+      }catch(e){ console.warn('GIF failed', e); }
+    }
+    const need = settings.videoFormat!=='mp4' || settings.videoRes!=='original' ||
+                 (Number(settings.trimStart)>0) || (Number(settings.trimEnd)>0) ||
+                 settings.videoSpeed!=='normal';
+    if(!need) return { blob, ext:'mp4', mime:'video/mp4', note:'original' };
+    try{
+      const res = await processVideoMB(blob, settings, null);
+      return { blob:res.blob, ext:res.ext, mime:res.mime, note:'transcoded' };
+    }catch(e){
+      console.warn('Transcode failed', e);
+      return { blob, ext:'mp4', mime:'video/mp4', note:'fallback' };
+    }
+  }
+
+  async function makeVideoThumb(blob){
+    return new Promise(resolve=>{
+      const url=URL.createObjectURL(blob);
+      const v=document.createElement('video');
+      v.muted=true; v.playsInline=true; v.preload='metadata'; v.src=url;
+      let done=false;
+      const finish=()=>{
+        if(done) return; done=true;
+        try{
+          const w=160, h=Math.max(1, Math.round((v.videoHeight||9)*160/(v.videoWidth||16)));
+          const c=document.createElement('canvas'); c.width=w; c.height=h;
+          c.getContext('2d').drawImage(v,0,0,w,h);
+          const d=c.toDataURL('image/jpeg',0.7);
+          URL.revokeObjectURL(url);
+          resolve(d);
+        }catch(e){ URL.revokeObjectURL(url); resolve(''); }
+      };
+      v.onloadeddata=()=>{ try{ v.currentTime=0.1; }catch(e){ finish(); } };
+      v.onseeked=finish;
+      v.onerror=()=>{ URL.revokeObjectURL(url); resolve(''); };
+      setTimeout(finish, 4000);
+    });
+  }
+
+  function showCompare(origFile, outBlob, outName, origName){
+    const card=document.createElement('div');
+    card.className='compare-card';
+    card.innerHTML =
+      '<div class="compare-head">'+
+        '<span class="compare-name"></span>'+
+        '<span class="badge ok">Cleaned</span>'+
+      '</div>'+
+      '<div class="vcmp" style="--pos:50%">'+
+        '<video class="v-orig" muted playsinline></video>'+
+        '<div class="v-after"><video class="v-clean" controls playsinline></video></div>'+
+        '<div class="v-handle"></div>'+
+        '<span class="v-lbl l">Before</span><span class="v-lbl r">After</span>'+
+      '</div>'+
+      '<input class="vslider" type="range" min="0" max="100" value="50">'+
+      '<div class="actions">'+
+        '<button class="btn primary" data-act="save">Save Video</button>'+
+        '<button class="btn sm" data-act="close">Close</button>'+
+      '</div>'+
+      '<p class="note">Drag the slider to compare. Video saved to your selected folder.</p>';
+    card.querySelector('.compare-name').textContent = outName;
+    const vcmp=card.querySelector('.vcmp');
+    const origV=card.querySelector('.v-orig');
+    const cleanV=card.querySelector('.v-clean');
+    const slider=card.querySelector('.vslider');
+    const origURL=URL.createObjectURL(origFile);
+    const outURL=URL.createObjectURL(outBlob);
+    origV.src=origURL; cleanV.src=outURL;
+    slider.addEventListener('input',()=>{ vcmp.style.setProperty('--pos', slider.value+'%'); });
+    cleanV.addEventListener('play',()=>{ try{ origV.currentTime=cleanV.currentTime; origV.play(); }catch(e){} });
+    cleanV.addEventListener('pause',()=>{ try{ origV.pause(); }catch(e){} });
+    cleanV.addEventListener('seeking',()=>{ try{ origV.currentTime=cleanV.currentTime; }catch(e){} });
+    cleanV.addEventListener('timeupdate',()=>{ if(Math.abs(origV.currentTime-cleanV.currentTime)>0.25){ try{ origV.currentTime=cleanV.currentTime; }catch(e){} } });
+    card.querySelector('[data-act="save"]').onclick=async()=>{
+      const folder = settings.saveFolder==='downloads'?'downloads':'movies';
+      await saveBlobChunked(outBlob, outName, folder);
+      toast('Saved: '+outName);
+    };
+    card.querySelector('[data-act="close"]').onclick=()=>{ try{URL.revokeObjectURL(origURL);URL.revokeObjectURL(outURL);}catch(e){} card.remove(); };
+    compareHost.prepend(card);
+  }
+
+  async function handleLegacyOutput(blob, filename){
+    try{
+      setQueue('Processing output...','warn');
+      // find original file
+      let orig = trackedFiles.find(f=>filename.startsWith(f.name.replace(/\.[^.]+$/,''))) || trackedFiles[doneCount] || trackedFiles[0] || null;
+
+      let out = { blob, ext:'mp4', mime:'video/mp4', note:'original' };
+      if(settings.videoFormat!=='mp4' || settings.videoRes!=='original' || Number(settings.trimStart)>0 || Number(settings.trimEnd)>0 || settings.videoSpeed!=='normal'){
+        out = await transcodeVideo(blob, filename, settings);
+      }
+      const base = filename.replace(/\.[^.]+$/,'').replace(/-clean$/i,'');
+      const finalName = base + '-SW-Clean.' + out.ext;
+
+      // thumbnail + history
+      const thumb = await makeVideoThumb(out.blob);
+      if(settings.autoHistory){
+        post({type:'sw-history-add', engine:ENGINE, kind:'video', name:finalName, blob:out.blob, thumb, size:out.blob.size});
+      }
+
+      // save (user clicked legacy Save)
+      const folder = settings.saveFolder==='downloads'?'downloads':'movies';
+      await saveBlobChunked(out.blob, finalName, folder);
+      toast('Saved: '+finalName);
+
+      if(orig) showCompare(orig, out.blob, finalName, orig.name);
+
+      doneCount++;
+      const total = Math.max(trackedFiles.length, doneCount);
+      setQueue('Done '+doneCount+' / '+total, 'ok');
+      if(doneCount >= trackedFiles.length) keepAwake(false);
+    }catch(err){
+      console.error(err);
+      toast('Output failed: '+(err&&err.message?err.message:err));
+    }
+  }
+
+  function attachLegacyDoc(){
+    try{
+      const doc = legacy.contentDocument;
+      if(!doc) return;
+      const win = legacy.contentWindow;
+      // theme/lang apply
+      try{ win.postMessage({type:'sw-theme', theme:document.documentElement.dataset.theme||'dark'}, '*'); }catch(e){}
+
+      // track input change in capture phase
+      doc.addEventListener('change', e=>{
+        const inp = e.target;
+        if(inp && inp.type==='file' && inp.files && inp.files.length){
+          trackedFiles = Array.from(inp.files);
+          doneCount = 0;
+          setQueue('Queue: '+trackedFiles.length+' file(s)','warn');
+          keepAwake(true);
+        }
+      }, true);
+
+      // intercept anchor downloads (Save buttons)
+      const handleClick = e=>{
+        const a = e.target && e.target.closest ? e.target.closest('a[download]') : null;
+        if(!a) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        (async()=>{
+          try{
+            const r = await fetch(a.href);
+            const blob = await r.blob();
+            await handleLegacyOutput(blob, a.download || 'video-clean.mp4');
+          }catch(err){
+            console.error(err);
+            toast('Could not capture output');
+          }
+        })();
+      };
+      doc.addEventListener('click', handleClick, true);
+
+      // override prototype click inside legacy window
+      try{
+        const A = win.HTMLAnchorElement;
+        if(A && !A.prototype.__swPatched){
+          const orig = A.prototype.click;
+          A.prototype.click = function(){
+            if(this.download && this.href){
+              (async()=>{
+                try{
+                  const r=await fetch(this.href);
+                  const blob=await r.blob();
+                  await handleLegacyOutput(blob, this.download||'video-clean.mp4');
+                }catch(e){}
+              })();
+              return;
+            }
+            return orig.apply(this, arguments);
+          };
+          A.prototype.__swPatched = true;
+        }
+      }catch(e){}
+    }catch(e){ console.warn('legacy attach failed', e); }
+  }
+
+  legacy.addEventListener('load', ()=>{
+    attachLegacyDoc();
+    post({type:'sw-height', engine:ENGINE, height: Math.max(400, document.body.scrollHeight+30)});
+  });
+
+  window.addEventListener('message', ev=>{
+    const d=ev.data||{};
+    if(d.type==='sw-height' && d.engine==='video-legacy'){
+      if(d.height>180) legacy.style.height = d.height + 'px';
+      scheduleHeight();
+    }
+    if(d.type==='sw-theme'){ document.documentElement.dataset.theme=d.theme;
+      try{ legacy.contentWindow.postMessage({type:'sw-theme', theme:d.theme},'*'); }catch(e){} }
+    if(d.type==='sw-settings'){ settings=Object.assign(settings, d.settings||{}); }
+    if(d.type==='sw-lang'){ settings.lang=d.lang;
+      try{ legacy.contentWindow.postMessage({type:'sw-lang', lang:d.lang},'*'); }catch(e){} }
+    if(d.type==='sw-open-files'){
+      (async()=>{
+        try{
+          const doc=legacy.contentDocument, win=legacy.contentWindow;
+          if(!doc) return;
+          const input=doc.getElementById('file')||doc.querySelector('input[type=file]');
+          if(!input){ toast('Video input not found'); return; }
+          const files=[];
+          for(const it of (d.files||[])){
+            try{
+              const r=await fetch(it.url); const b=await r.blob();
+              files.push(new File([b], it.name||('video_'+files.length), {type:it.type||b.type}));
+            }catch(e){}
+          }
+          if(!files.length) return;
+          const dt=new DataTransfer();
+          for(const f of files) dt.items.add(f);
+          input.files=dt.files;
+          trackedFiles=files; doneCount=0;
+          setQueue('Queue: '+files.length+' file(s)','warn');
+          keepAwake(true);
+          input.dispatchEvent(new Event('change',{bubbles:true}));
+        }catch(e){ toast('Shared video failed'); }
+      })();
+    }
+  });
+
+  function postHeight(){
+    try{
+      let h = document.body.scrollHeight;
+      const lh = parseInt(legacy.style.height||'0',10)||0;
+      h = Math.max(h, lh + 90);
+      post({type:'sw-height', engine:ENGINE, height: h + 24});
+    }catch(e){}
+  }
+  let rt=null;
+  function scheduleHeight(){ clearTimeout(rt); rt=setTimeout(postHeight,80); }
+  window.addEventListener('DOMContentLoaded',()=>{
+    postHeight(); setTimeout(postHeight,500);
+    try{
+      if(window.ResizeObserver){
+        new ResizeObserver(scheduleHeight).observe(document.documentElement);
+        if(document.body) new ResizeObserver(scheduleHeight).observe(document.body);
+      }
+      if(window.MutationObserver && document.body){
+        new MutationObserver(scheduleHeight).observe(document.body,{childList:true,subtree:true,attributes:true});
+      }
+    }catch(e){}
+  });
+  setInterval(postHeight, 1300);
+})();
+</script>
+
+
+
+
+
+
+<!-- SW_V204_HOTFIX_START -->
+<style id="sw-v204-css">
+  iframe {
+    display: block !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    border: 0 !important;
+    overflow: hidden !important;
+  }
+  html[data-sw-dark="1"] iframe {
+    color-scheme: dark !important;
+    background: #0b1120 !important;
+  }
+  html[data-sw-frame="1"],
+  html[data-sw-frame="1"] body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    margin-bottom: 0 !important;
+  }
+  html[data-sw-frame="1"][data-sw-synced="1"],
+  html[data-sw-frame="1"][data-sw-synced="1"] body {
+    overflow-y: hidden !important;
+  }
+  html[data-sw-dark="1"][data-sw-frame="1"],
+  html[data-sw-dark="1"][data-sw-frame="1"] body {
+    color-scheme: dark !important;
+    background: #0b1120 !important;
+    color: #e2e8f0 !important;
+  }
+  html[data-sw-dark="1"] .sw-dark-engine {
+    background: #161d31 !important;
+    background-image: none !important;
+    color: #e2e8f0 !important;
+    border: 1px solid #2b3554 !important;
+  }
+  html[data-sw-dark="1"] .sw-dark-engine * {
+    color: #e2e8f0 !important;
+  }
+  html[data-sw-dark="1"] .sw-dark-badge {
+    background: #1e293b !important;
+    background-image: none !important;
+    color: #4ade80 !important;
+    border: 1px solid #2e4a3d !important;
+  }
+  html[data-sw-dark="1"] .sw-dark-blank {
+    background: #0b1120 !important;
+    background-image: none !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+  .sw-v-upload-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px auto;
+    border-radius: 14px;
+    background: rgba(99, 102, 241, 0.16);
+    border: 1px solid rgba(129, 140, 248, 0.25);
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    color: #818cf8;
+    pointer-events: none;
+  }
+  @media (max-width: 640px) {
+    .sw-select-row {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 8px !important;
+    }
+    .sw-select-row select {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+    }
+    .sw-trim-wrap {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 10px !important;
+      width: 100% !important;
+    }
+    .sw-trim-box {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 4px !important;
+    }
+    .sw-trim-lbl {
+      font-size: 11px !important;
+      opacity: 0.78 !important;
+      font-weight: 600 !important;
+    }
+    .sw-trim-box input {
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+  }
+</style>
+<script id="sw-v204-js">
+(function () {
+  var isFrame = false;
+  try { isFrame = (window.parent && window.parent !== window); } catch (e) {}
+  var forcedDark = null;
+  var lastSentH = 0;
+
+  if (isFrame) {
+    document.documentElement.setAttribute("data-sw-frame", "1");
+  }
+
+  function parseRGB(str) {
+    var m = (str || "").match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+    if (!m) return null;
+    var a = (m[4] === undefined) ? 1 : parseFloat(m[4]);
+    return { r: +m[1], g: +m[2], b: +m[3], a: a };
+  }
+
+  function isBrightWhite(bgStr) {
+    var c = parseRGB(bgStr);
+    if (!c || c.a < 0.2) return false;
+    return c.r > 200 && c.g > 200 && c.b > 200;
+  }
+
+  function detectDark() {
+    if (forcedDark !== null) return forcedDark;
+    var h = document.documentElement, b = document.body;
+    try {
+      if (isFrame && window.parent.document) {
+        var pm = window.parent.document.documentElement.getAttribute("data-sw-dark");
+        if (pm === "1") return true;
+        if (pm === "0") return false;
+      }
+    } catch (e) {}
+
+    var ht = (h.getAttribute("data-theme") || "").toLowerCase();
+    var bt = b ? (b.getAttribute("data-theme") || "").toLowerCase() : "";
+    if (ht === "dark" || bt === "dark") return true;
+    if (ht === "light" || bt === "light") return false;
+
+    if (h.classList.contains("dark") || h.classList.contains("dark-mode") ||
+        (b && (b.classList.contains("dark") || b.classList.contains("dark-mode")))) return true;
+    if (h.classList.contains("light") || h.classList.contains("light-mode") ||
+        (b && (b.classList.contains("light") || b.classList.contains("light-mode")))) return false;
+
+    if (b) {
+      var bg = parseRGB(getComputedStyle(b).backgroundColor);
+      if (bg && bg.a > 0.2) {
+        return (0.299 * bg.r + 0.587 * bg.g + 0.114 * bg.b) < 128;
+      }
+    }
+    return false;
+  }
+
+  function addVideoIcon() {
+    var nodes = document.querySelectorAll("h1, h2, h3, h4, h5, div, p, span, strong, b, label");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var txt = (el.textContent || "").trim().toLowerCase();
+      if (txt !== "drop your videos here") continue;
+
+      var innerMatch = false;
+      for (var c = 0; c < el.children.length; c++) {
+        if ((el.children[c].textContent || "").trim().toLowerCase() === txt) {
+          innerMatch = true;
+          break;
+        }
+      }
+      if (innerMatch) continue;
+
+      var box = el.parentElement;
+      if (!box || box.querySelector(".sw-v-upload-icon")) break;
+
+      var hasVisibleSvg = false;
+      var prev = el.previousElementSibling;
+      if (prev) {
+        var svg = (prev.tagName.toLowerCase() === "svg") ? prev : prev.querySelector("svg");
+        if (svg) {
+          var sr = svg.getBoundingClientRect();
+          var scs = getComputedStyle(svg);
+          if (sr.width >= 16 && sr.height >= 16 && scs.display !== "none" && scs.visibility !== "hidden" && scs.opacity !== "0") {
+            hasVisibleSvg = true;
+          }
+        }
+      }
+
+      if (!hasVisibleSvg) {
+        var icon = document.createElement("div");
+        icon.className = "sw-v-upload-icon";
+        icon.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
+        box.insertBefore(icon, el);
+      }
+      break;
+    }
+  }
+
+  function measureAndSendHeight(force) {
+    if (!isFrame || !document.body) return;
+    try {
+      var b = document.body;
+      var bRect = b.getBoundingClientRect();
+      if (bRect.width < 50) return;
+
+      var maxB = 0;
+      var all = b.querySelectorAll("*");
+      for (var i = 0; i < all.length; i++) {
+        var el = all[i];
+        var tag = el.tagName;
+        if (tag === "SCRIPT" || tag === "STYLE" || tag === "LINK" || tag === "META" || tag === "OPTION") continue;
+        var cs = getComputedStyle(el);
+        if (cs.display === "none" || cs.visibility === "hidden" || cs.opacity === "0" || cs.position === "fixed") continue;
+        var r = el.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2) continue;
+
+        var hasText = false;
+        for (var n = 0; n < el.childNodes.length; n++) {
+          if (el.childNodes[n].nodeType === 3 && el.childNodes[n].nodeValue.trim().length > 0) {
+            hasText = true;
+            break;
+          }
+        }
+
+        var isMedia = (tag === "IMG" && !!el.getAttribute("src")) ||
+                      (tag === "VIDEO" && !!(el.getAttribute("src") || el.currentSrc)) ||
+                      (tag === "CANVAS" && el.width > 0 && el.height > 0 && el.parentElement && (el.parentElement.textContent || "").trim().length > 0) ||
+                      tag === "BUTTON" || tag === "SELECT" || tag === "TEXTAREA" || tag === "PROGRESS" || tag === "SVG";
+
+        if (hasText || isMedia) {
+          var bot = r.bottom - bRect.top;
+          if (bot > maxB) maxB = bot;
+          var p = el.parentElement;
+          if (p && p !== b) {
+            var pr = p.getBoundingClientRect();
+            if (pr.height < 460 && (pr.bottom - r.bottom) > 0 && (pr.bottom - r.bottom) < 110) {
+              var pbot = pr.bottom - bRect.top;
+              if (pbot > maxB) maxB = pbot;
+            }
+          }
+        }
+      }
+
+      if (maxB < 120) return;
+      var targetH = Math.ceil(maxB + 22);
+      if (force || Math.abs(targetH - lastSentH) > 4) {
+        lastSentH = targetH;
+        window.parent.postMessage({ type: "SW_HEIGHT", height: targetH }, "*");
+      }
+    } catch (e) {}
+  }
+
+  function applySafeFixes() {
+    try {
+      if (!document.body) return;
+      var dark = detectDark();
+      var val = dark ? "1" : "0";
+      if (document.documentElement.getAttribute("data-sw-dark") !== val) {
+        document.documentElement.setAttribute("data-sw-dark", val);
+      }
+
+      var els = document.querySelectorAll("div, section, aside, canvas");
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (!dark) {
+          el.classList.remove("sw-dark-engine", "sw-dark-blank", "sw-dark-badge");
+          continue;
+        }
+        var cs = getComputedStyle(el);
+        if (cs.position === "fixed") continue;
+        var r = el.getBoundingClientRect();
+        if (r.width < 120 || r.height < 24) continue;
+
+        var txt = (el.textContent || "").trim();
+        if (r.height < 140 && (txt.indexOf("Engine:") !== -1 || txt.indexOf("Mediabunny") !== -1)) {
+          el.classList.add("sw-dark-engine");
+          var kids = el.querySelectorAll("span, div, button, b, strong");
+          for (var j = 0; j < kids.length; j++) {
+            var kt = (kids[j].textContent || "").trim();
+            if (kt === "Ready" || kt === "Loading" || kt === "Busy") {
+              kids[j].classList.add("sw-dark-badge");
+            }
+          }
+        } else if (isBrightWhite(cs.backgroundColor)) {
+          var hasUI = !!el.querySelector("img, video, input, button, select");
+          if (txt.length === 0 && !hasUI) {
+            el.classList.add("sw-dark-blank");
+          }
+        }
+      }
+
+      addVideoIcon();
+
+      var selects = document.querySelectorAll("select");
+      for (var s = 0; s < selects.length; s++) {
+        var sel = selects[s];
+        var maxLen = 0;
+        for (var o = 0; o < sel.options.length; o++) {
+          if (sel.options[o].text.length > maxLen) maxLen = sel.options[o].text.length;
+        }
+        if (maxLen <= 10) continue;
+        var row = sel.parentElement;
+        if (row && row.children.length === 1 && row.parentElement) row = row.parentElement;
+        if (row) row.classList.add("sw-select-row");
+      }
+
+      var nums = document.querySelectorAll('input[type="number"]');
+      for (var n = 0; n < nums.length - 1; n++) {
+        var a = nums[n], b = nums[n + 1];
+        if (a.parentElement && a.parentElement === b.parentElement) {
+          var trimRow = a.parentElement.parentElement;
+          if (trimRow && (trimRow.textContent || "").indexOf("Trim") !== -1 && !trimRow.getAttribute("data-sw-trim-done")) {
+            trimRow.setAttribute("data-sw-trim-done", "1");
+            trimRow.classList.add("sw-select-row");
+            a.parentElement.classList.add("sw-trim-wrap");
+            var pair = [a, b], labels = ["Start (sec)", "End (sec)"];
+            for (var p = 0; p < 2; p++) {
+              var inp = pair[p];
+              inp.setAttribute("placeholder", labels[p]);
+              var tbox = document.createElement("div");
+              tbox.className = "sw-trim-box";
+              var lbl = document.createElement("span");
+              lbl.className = "sw-trim-lbl";
+              lbl.textContent = labels[p];
+              inp.parentElement.insertBefore(tbox, inp);
+              tbox.appendChild(lbl);
+              tbox.appendChild(inp);
+            }
+          }
+        }
+      }
+
+      if (!isFrame) {
+        var frames = document.querySelectorAll("iframe");
+        for (var f = 0; f < frames.length; f++) {
+          try {
+            if (frames[f].contentWindow) {
+              frames[f].contentWindow.postMessage({ type: "SW_THEME", dark: dark }, "*");
+              frames[f].contentWindow.postMessage({ type: "SW_MEASURE" }, "*");
+            }
+          } catch (e) {}
+        }
+      } else {
+        measureAndSendHeight(false);
+      }
+    } catch (e) {}
+  }
+
+  window.addEventListener("message", function (ev) {
+    var d = ev.data;
+    if (!d) return;
+    if (d.type === "SW_THEME" && isFrame) {
+      forcedDark = !!d.dark;
+      applySafeFixes();
+    } else if (d.type === "SW_MEASURE" && isFrame) {
+      measureAndSendHeight(true);
+    } else if (d.type === "SW_HEIGHT_ACK" && isFrame) {
+      document.documentElement.setAttribute("data-sw-synced", "1");
+    } else if (d.type === "SW_PING" && !isFrame && ev.source) {
+      try {
+        ev.source.postMessage({ type: "SW_THEME", dark: detectDark() }, "*");
+        ev.source.postMessage({ type: "SW_MEASURE" }, "*");
+      } catch (e) {}
+    } else if (d.type === "SW_HEIGHT" && !isFrame && ev.source) {
+      var frames = document.querySelectorAll("iframe");
+      for (var i = 0; i < frames.length; i++) {
+        if (frames[i].contentWindow === ev.source) {
+          var h = Math.max(180, Math.ceil(Number(d.height) || 260));
+          frames[i].style.setProperty("height", h + "px", "important");
+          frames[i].style.setProperty("min-height", "0px", "important");
+          try { ev.source.postMessage({ type: "SW_HEIGHT_ACK" }, "*"); } catch (e) {}
+          break;
+        }
+      }
+    }
+  });
+
+  function start() {
+    if (isFrame) {
+      try { window.parent.postMessage({ type: "SW_PING" }, "*"); } catch (e) {}
+      setInterval(function () { measureAndSendHeight(false); }, 400);
+    }
+    setTimeout(applySafeFixes, 40);
+    setTimeout(applySafeFixes, 300);
+    setTimeout(applySafeFixes, 900);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+
+  window.addEventListener("load", function () {
+    setTimeout(applySafeFixes, 120);
+    if (isFrame) setTimeout(function () { measureAndSendHeight(true); }, 250);
+  });
+
+  document.addEventListener("click", function () {
+    setTimeout(applySafeFixes, 30);
+    setTimeout(applySafeFixes, 220);
+  }, true);
+})();
+</script>
+<!-- SW_V204_HOTFIX_END -->
+
+</body>
+</html>
