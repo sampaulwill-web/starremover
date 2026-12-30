@@ -32,7 +32,7 @@ public class MainActivity extends AppCompatActivity {
 
     private static final int FILE_CHOOSER_REQUEST = 1001;
     private static final int PERMISSION_REQUEST   = 1002;
-    private static final String TAG = "StarRemover";
+    private static final String TAG = "SWStarRemover";
 
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
@@ -48,12 +48,15 @@ public class MainActivity extends AppCompatActivity {
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
         s.setAllowFileAccess(true);
         s.setAllowContentAccess(true);
+        s.setAllowFileAccessFromFileURLs(true);
+        s.setAllowUniversalAccessFromFileURLs(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
-        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
 
         webView.setWebViewClient(new WebViewClient() {
@@ -76,10 +79,22 @@ public class MainActivity extends AppCompatActivity {
                 fileCallback = callback;
                 try {
                     Intent intent = params.createIntent();
+                    if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    }
                     startActivityForResult(intent, FILE_CHOOSER_REQUEST);
                 } catch (Exception e) {
-                    fileCallback = null;
-                    return false;
+                    try {
+                        Intent fallback = new Intent(Intent.ACTION_GET_CONTENT);
+                        fallback.addCategory(Intent.CATEGORY_OPENABLE);
+                        fallback.setType("*/*");
+                        fallback.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                        startActivityForResult(Intent.createChooser(fallback, "Choose file"),
+                                FILE_CHOOSER_REQUEST);
+                    } catch (Exception e2) {
+                        fileCallback = null;
+                        return false;
+                    }
                 }
                 return true;
             }
@@ -129,8 +144,8 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /* ============ JS Bridge ============ */
-    private class WebBridge {
+    /* ============ Public JS Bridge ============ */
+    public class WebBridge {
         private OutputStream out;
         private Uri uri;
         private String fileName;
@@ -184,15 +199,16 @@ public class MainActivity extends AppCompatActivity {
                 } else if (uri != null) {
                     sendBroadcast(new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE, uri));
                 }
-                toast("Saved: " + fileName);
+                toast("Saved to Downloads: " + fileName);
             } catch (Exception e) {
                 Log.e(TAG, "finishFile", e);
             }
         }
 
-        private void toast(String msg) {
+        @JavascriptInterface
+        public void toast(String msg) {
             runOnUiThread(() ->
-                Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show());
+                Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show());
         }
     }
 }
