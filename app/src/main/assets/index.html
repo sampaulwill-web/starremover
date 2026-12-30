@@ -808,5 +808,226 @@ dialog p{margin:12px 4px 8px;font-size:.85rem;color:var(--muted);text-align:cent
   setTimeout(()=>showToast('SW StarRemover v2.0 NEBULA ready'), 1500);
 })();
 </script>
+
+<!-- SW_V201_HOTFIX_START -->
+<style id="sw-v201-index-css">
+  iframe {
+    background: transparent !important;
+    border: 0 !important;
+    display: block;
+    width: 100% !important;
+    min-height: 220px !important;
+    transition: height 0.15s ease;
+  }
+  html[data-sw-dark="1"] .sw-dark-card {
+    background: #161d31 !important;
+    color: #e2e8f0 !important;
+    border-color: #2b3554 !important;
+  }
+  html[data-sw-dark="1"] .sw-dark-card * {
+    color: #e2e8f0 !important;
+  }
+  html[data-sw-dark="1"] .sw-dark-badge {
+    background: #1e293b !important;
+    color: #4ade80 !important;
+    border: 1px solid #2e4a3d !important;
+  }
+  @media (max-width: 640px) {
+    .sw-select-row {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 8px !important;
+    }
+    .sw-select-row select {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+    }
+    .sw-trim-wrap {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 10px !important;
+      width: 100% !important;
+    }
+    .sw-trim-box {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 4px !important;
+    }
+    .sw-trim-lbl {
+      font-size: 11px !important;
+      opacity: 0.75 !important;
+      font-weight: 600 !important;
+    }
+    .sw-trim-box input {
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+  }
+</style>
+<script id="sw-v201-index-js">
+(function () {
+  function isDarkMode() {
+    var h = document.documentElement, b = document.body;
+    if (!b) return false;
+    if (h.getAttribute("data-theme") === "dark" || b.getAttribute("data-theme") === "dark") return true;
+    if (h.classList.contains("dark") || b.classList.contains("dark") || b.classList.contains("dark-mode")) return true;
+    var bg = getComputedStyle(b).backgroundColor || "";
+    var m = bg.match(/\d+/g);
+    if (m && m.length >= 3) {
+      var lum = 0.299 * (+m[0]) + 0.587 * (+m[1]) + 0.114 * (+m[2]);
+      if (lum < 128 && (m.length < 4 || (+m[3]) > 0)) return true;
+    }
+    return false;
+  }
+
+  function isBrightWhite(bg) {
+    var m = (bg || "").match(/\d+/g);
+    if (!m || m.length < 3) return false;
+    if (m.length >= 4 && (+m[3]) === 0) return false;
+    return (+m[0]) > 215 && (+m[1]) > 215 && (+m[2]) > 215;
+  }
+
+  function fixDarkCards(dark) {
+    var els = document.querySelectorAll("div, section, aside");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (!dark) {
+        if (el.classList.contains("sw-dark-card") || el.classList.contains("sw-dark-badge")) {
+          el.classList.remove("sw-dark-card", "sw-dark-badge");
+        }
+        continue;
+      }
+      if (el.closest("header, nav")) continue;
+      var r = el.getBoundingClientRect();
+      if (r.width > 120 && r.height > 26 && isBrightWhite(getComputedStyle(el).backgroundColor)) {
+        if (!el.classList.contains("sw-dark-card")) el.classList.add("sw-dark-card");
+        if ((el.textContent || "").indexOf("Engine:") !== -1) {
+          var kids = el.querySelectorAll("span, div, button");
+          for (var j = 0; j < kids.length; j++) {
+            var t = (kids[j].textContent || "").trim();
+            if (t === "Ready" || t === "Loading" || t === "Busy") {
+              if (!kids[j].classList.contains("sw-dark-badge")) kids[j].classList.add("sw-dark-badge");
+            }
+          }
+        }
+      }
+    }
+  }
+
+  function syncTheme() {
+    var dark = isDarkMode();
+    var val = dark ? "1" : "0";
+    if (document.documentElement.getAttribute("data-sw-dark") !== val) {
+      document.documentElement.setAttribute("data-sw-dark", val);
+    }
+    fixDarkCards(dark);
+    var frames = document.querySelectorAll("iframe");
+    for (var i = 0; i < frames.length; i++) {
+      var f = frames[i];
+      try {
+        if (f.contentDocument && f.contentDocument.documentElement) {
+          f.contentDocument.documentElement.setAttribute("data-sw-dark", val);
+        }
+      } catch (e) {}
+      try {
+        if (f.contentWindow) f.contentWindow.postMessage({ type: "SW_THEME", dark: dark }, "*");
+      } catch (e) {}
+    }
+  }
+
+  function fixSettingsUI() {
+    var selects = document.querySelectorAll("select");
+    for (var i = 0; i < selects.length; i++) {
+      var s = selects[i];
+      if (s.closest("header, nav")) continue;
+      var maxLen = 0;
+      for (var o = 0; o < s.options.length; o++) {
+        if (s.options[o].text.length > maxLen) maxLen = s.options[o].text.length;
+      }
+      if (maxLen <= 10) continue;
+      var row = s.parentElement;
+      if (row && row.children.length === 1 && row.parentElement) row = row.parentElement;
+      if (row && !row.classList.contains("sw-select-row")) {
+        row.classList.add("sw-select-row");
+      }
+    }
+
+    var numInputs = document.querySelectorAll('input[type="number"]');
+    for (var n = 0; n < numInputs.length - 1; n++) {
+      var a = numInputs[n], b = numInputs[n + 1];
+      if (a.parentElement && a.parentElement === b.parentElement) {
+        var trimRow = a.parentElement.parentElement;
+        if (trimRow && (trimRow.textContent || "").indexOf("Trim") !== -1 && !trimRow.getAttribute("data-sw-trim-done")) {
+          trimRow.setAttribute("data-sw-trim-done", "1");
+          trimRow.classList.add("sw-select-row");
+          a.parentElement.classList.add("sw-trim-wrap");
+          var pair = [a, b];
+          var labels = ["Start (sec)", "End (sec)"];
+          for (var p = 0; p < 2; p++) {
+            var inp = pair[p];
+            inp.setAttribute("placeholder", labels[p]);
+            var box = document.createElement("div");
+            box.className = "sw-trim-box";
+            var lbl = document.createElement("span");
+            lbl.className = "sw-trim-lbl";
+            lbl.textContent = labels[p];
+            inp.parentElement.insertBefore(box, inp);
+            box.appendChild(lbl);
+            box.appendChild(inp);
+          }
+        }
+      }
+    }
+  }
+
+  window.addEventListener("message", function (ev) {
+    var d = ev.data;
+    if (!d || d.type !== "SW_HEIGHT") return;
+    var frames = document.querySelectorAll("iframe");
+    for (var i = 0; i < frames.length; i++) {
+      if (frames[i].contentWindow === ev.source) {
+        var h = Math.max(220, Math.ceil(Number(d.height) || 260) + 12);
+        frames[i].style.height = h + "px";
+      }
+    }
+  });
+
+  function init() {
+    syncTheme();
+    fixSettingsUI();
+    var frames = document.querySelectorAll("iframe");
+    for (var i = 0; i < frames.length; i++) {
+      frames[i].addEventListener("load", function () {
+        setTimeout(syncTheme, 60);
+        setTimeout(syncTheme, 300);
+      });
+    }
+    var mo = new MutationObserver(function () {
+      syncTheme();
+      fixSettingsUI();
+    });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme", "style"] });
+    if (document.body) {
+      mo.observe(document.body, { attributes: true, attributeFilter: ["class", "data-theme", "style"] });
+    }
+    document.addEventListener("click", function () {
+      setTimeout(syncTheme, 50);
+      setTimeout(syncTheme, 220);
+      setTimeout(fixSettingsUI, 80);
+    }, true);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+<!-- SW_V201_HOTFIX_END -->
+
 </body>
 </html>

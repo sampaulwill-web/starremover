@@ -640,5 +640,174 @@ body{margin:0;background:transparent;color:var(--text);font-family:ui-sans-serif
   setInterval(postHeight, 1300);
 })();
 </script>
+
+<!-- SW_V201_HOTFIX_START -->
+<style id="sw-v201-frame-css">
+  html, body {
+    background: transparent !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+  }
+  html[data-sw-dark="1"],
+  html[data-sw-dark="1"] body {
+    background: transparent !important;
+    color: #e2e8f0 !important;
+  }
+  html[data-sw-dark="1"] canvas {
+    background: transparent !important;
+  }
+  html[data-sw-dark="1"] .sw-dark-card {
+    background: #161d31 !important;
+    color: #e2e8f0 !important;
+    border-color: #2b3554 !important;
+  }
+  html[data-sw-dark="1"] .sw-dark-card * {
+    color: #e2e8f0 !important;
+  }
+  html[data-sw-dark="1"] .sw-dark-badge {
+    background: #1e293b !important;
+    color: #4ade80 !important;
+    border: 1px solid #2e4a3d !important;
+  }
+  .sw-v-upload-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px auto;
+    border-radius: 16px;
+    background: rgba(99, 102, 241, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #818cf8;
+  }
+</style>
+<script id="sw-v201-frame-js">
+(function () {
+  function isBrightWhite(bg) {
+    var m = (bg || "").match(/\d+/g);
+    if (!m || m.length < 3) return false;
+    if (m.length >= 4 && (+m[3]) === 0) return false;
+    return (+m[0]) > 215 && (+m[1]) > 215 && (+m[2]) > 215;
+  }
+
+  function detectDark() {
+    var h = document.documentElement, b = document.body;
+    if (h.getAttribute("data-sw-dark") === "1") return true;
+    if (h.getAttribute("data-sw-dark") === "0") return false;
+    if (h.getAttribute("data-theme") === "dark" || (b && b.getAttribute("data-theme") === "dark")) return true;
+    if (h.classList.contains("dark") || (b && b.classList.contains("dark"))) return true;
+    try {
+      if (window.parent && window.parent !== window && window.parent.document) {
+        if (window.parent.document.documentElement.getAttribute("data-sw-dark") === "1") return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function fixDarkInside() {
+    var dark = detectDark();
+    var val = dark ? "1" : "0";
+    if (document.documentElement.getAttribute("data-sw-dark") !== val) {
+      document.documentElement.setAttribute("data-sw-dark", val);
+    }
+    var els = document.querySelectorAll("div, section, main, header, aside, p");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (!dark) {
+        if (el.classList.contains("sw-dark-card") || el.classList.contains("sw-dark-badge")) {
+          el.classList.remove("sw-dark-card", "sw-dark-badge");
+        }
+        continue;
+      }
+      var r = el.getBoundingClientRect();
+      if (r.width > 120 && r.height > 24 && isBrightWhite(getComputedStyle(el).backgroundColor)) {
+        if (!el.classList.contains("sw-dark-card")) el.classList.add("sw-dark-card");
+        if ((el.textContent || "").indexOf("Engine:") !== -1) {
+          var kids = el.querySelectorAll("span, div, button");
+          for (var j = 0; j < kids.length; j++) {
+            var t = (kids[j].textContent || "").trim();
+            if (t === "Ready" || t === "Loading" || t === "Busy") {
+              if (!kids[j].classList.contains("sw-dark-badge")) kids[j].classList.add("sw-dark-badge");
+            }
+          }
+        }
+      }
+    }
+  }
+
+  function addVideoIcon() {
+    var nodes = document.querySelectorAll("h1, h2, h3, h4, div, p, span");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.children.length === 0 && (el.textContent || "").trim().toLowerCase() === "drop your videos here") {
+        var box = el.parentElement;
+        if (box && !box.querySelector(".sw-v-upload-icon") && !box.querySelector("svg")) {
+          var icon = document.createElement("div");
+          icon.className = "sw-v-upload-icon";
+          icon.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
+          box.insertBefore(icon, el);
+        }
+        break;
+      }
+    }
+  }
+
+  function sendHeight() {
+    if (!document.body || window.parent === window) return;
+    var maxB = 0;
+    var bTop = document.body.getBoundingClientRect().top;
+    var kids = document.body.children;
+    for (var i = 0; i < kids.length; i++) {
+      var el = kids[i];
+      var cs = getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden" || cs.position === "fixed") continue;
+      var r = el.getBoundingClientRect();
+      if (r.height > 0) {
+        var b = r.bottom - bTop + (parseFloat(cs.marginBottom) || 0);
+        if (b > maxB) maxB = b;
+      }
+    }
+    var h = Math.max(200, Math.ceil(maxB + 20));
+    try {
+      window.parent.postMessage({ type: "SW_HEIGHT", height: h }, "*");
+    } catch (e) {}
+  }
+
+  window.addEventListener("message", function (ev) {
+    if (ev.data && ev.data.type === "SW_THEME") {
+      document.documentElement.setAttribute("data-sw-dark", ev.data.dark ? "1" : "0");
+      fixDarkInside();
+      setTimeout(fixDarkInside, 80);
+      sendHeight();
+    }
+  });
+
+  function init() {
+    addVideoIcon();
+    fixDarkInside();
+    sendHeight();
+    setTimeout(function () { fixDarkInside(); sendHeight(); }, 150);
+    setTimeout(function () { fixDarkInside(); sendHeight(); }, 500);
+    if (window.ResizeObserver && document.body) {
+      new ResizeObserver(function () { sendHeight(); }).observe(document.body);
+    }
+    if (document.body) {
+      new MutationObserver(function () {
+        fixDarkInside();
+        sendHeight();
+      }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "data-theme", "data-sw-dark"] });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+<!-- SW_V201_HOTFIX_END -->
+
 </body>
 </html>
