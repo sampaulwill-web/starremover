@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="clean_image"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_image"
+        android:shortcutLongLabel="@string/shortcut_image_long">
+        <intent android:action="android.intent.action.MAIN"
+            android:targetPackage="com.staremover.app"
+            android:targetClass="com.staremover.app.MainActivity">
+            <extra android:name="sw_action" android:value="image"/>
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="clean_video"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_video"
+        android:shortcutLongLabel="@string/shortcut_video_long">
+        <intent android:action="android.intent.action.MAIN"
+            android:targetPackage="com.staremover.app"
+            android:targetClass="com.staremover.app.MainActivity">
+            <extra android:name="sw_action" android:value="video"/>
+        </intent>
+    </shortcut>
+</shortcuts>

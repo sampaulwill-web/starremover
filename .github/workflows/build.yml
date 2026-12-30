@@ -28,20 +28,25 @@ jobs:
           keytool -genkey -v -keystore keystore.jks -alias key \
             -keyalg RSA -keysize 2048 -validity 10000 \
             -storepass android -keypass android \
-            -dname "CN=StarRemover, OU=App, O=StarRemover, L=Chennai, S=TN, C=IN"
+            -dname "CN=SWStarRemover, OU=App, O=SWStarRemover, L=Chennai, S=TN, C=IN"
 
       - name: Install ImageMagick
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick
 
-      - name: Generate launcher icon
+      - name: Generate launcher icons
         run: |
-          mkdir -p app/src/main/res/mipmap-hdpi
-          convert -size 192x192 xc:"#7c5cff" \
+          convert -size 192x192 gradient:"#7c5cff"-"#37b8ff" \
             -fill white \
-            -draw "polygon 96,20 111,81 172,96 111,111 96,172 81,111 20,96 81,81" \
-            app/src/main/res/mipmap-hdpi/ic_launcher.png
+            -draw "polygon 96,22 110,82 170,96 110,110 96,170 82,110 22,96 82,82" \
+            /tmp/icon.png
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            name=${pair%%:*}
+            size=${pair##*:}
+            mkdir -p app/src/main/res/mipmap-$name
+            convert /tmp/icon.png -resize ${size}x${size} app/src/main/res/mipmap-$name/ic_launcher.png
+          done
 
       - name: Build release APK
         run: gradle assembleRelease --no-daemon
@@ -49,7 +54,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: StarRemover-APK
+          name: SW-StarRemover-APK
           path: app/build/outputs/apk/release/*.apk
 
       - name: Create Release (on tag)

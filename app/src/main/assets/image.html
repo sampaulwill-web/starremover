@@ -100,323 +100,45 @@ li{display:block;padding:16px}
 
 <style id="sw-ultimate-theme">
 :root{
-  --bg:#0a0b10;
-  --surface:rgba(255,255,255,.045);
-  --ink:#eef1f7;
-  --muted:#8b95ab;
-  --line:rgba(255,255,255,.13);
-  --accent:#7c5cff;
-  --accent-ink:#ffffff;
-  --accent2:#37b8ff;
-  --ok:#4ade80;
-  --warn:#ffb020;
-  color-scheme:dark;
+  --bg:#0a0b10; --surface:rgba(255,255,255,.045); --ink:#eef1f7; --muted:#8b95ab;
+  --line:rgba(255,255,255,.13); --accent:#7c5cff; --accent-ink:#fff;
+  --accent2:#37b8ff; --ok:#4ade80; --warn:#ffb020; color-scheme:dark;
 }
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]){
-    --bg:#f5f7fc; --surface:rgba(255,255,255,.82); --ink:#0d1220;
-    --muted:#5f6a80; --line:rgba(12,20,40,.15);
-    --accent:#5b3df5; --accent-ink:#ffffff; --accent2:#0ea5e9;
-    --ok:#16a34a; --warn:#c2740a; color-scheme:light;
+    --bg:#f5f7fc; --surface:rgba(255,255,255,.82); --ink:#0d1220; --muted:#5f6a80;
+    --line:rgba(12,20,40,.15); --accent:#5b3df5; --accent-ink:#fff;
+    --accent2:#0ea5e9; --ok:#16a34a; --warn:#c2740a; color-scheme:light;
   }
 }
 :root[data-theme="light"]{
-  --bg:#f5f7fc; --surface:rgba(255,255,255,.82); --ink:#0d1220;
-  --muted:#5f6a80; --line:rgba(12,20,40,.15);
-  --accent:#5b3df5; --accent-ink:#ffffff; --accent2:#0ea5e9;
-  --ok:#16a34a; --warn:#c2740a; color-scheme:light;
+  --bg:#f5f7fc; --surface:rgba(255,255,255,.82); --ink:#0d1220; --muted:#5f6a80;
+  --line:rgba(12,20,40,.15); --accent:#5b3df5; --accent-ink:#fff;
+  --accent2:#0ea5e9; --ok:#16a34a; --warn:#c2740a; color-scheme:light;
 }
-html, body {
-  background: transparent !important;
-  color: var(--ink) !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow-x: hidden !important;
-}
-main {
-  max-width: 100% !important;
-  margin: 0 !important;
-  padding: 0 0 18px 0 !important;
-}
-main > h1, main > .lede, main > .note { display: none !important; }
-.inapp {
-  background: linear-gradient(135deg, var(--accent), var(--accent2)) !important;
-  color: #fff !important;
-  border-radius: 14px !important;
-  padding: 13px 16px !important;
-  font-size: .88rem !important;
-  border: 0 !important;
-  margin: 0 0 16px 0 !important;
-}
-.drop {
-  align-items: center !important;
-  text-align: center !important;
-  justify-content: center !important;
-  gap: 12px !important;
-  padding: 38px 18px !important;
-  border: 2px dashed var(--line) !important;
-  border-radius: 22px !important;
-  background: var(--surface) !important;
-  transition: all .25s cubic-bezier(.4,0,.2,1) !important;
-  position: relative !important;
-  overflow: hidden !important;
-}
-.drop:hover, .drop.over {
-  border-color: var(--accent) !important;
-  background: rgba(255,255,255,.075) !important;
-}
-.sw-drop-icon {
-  width: 64px; height: 64px; border-radius: 19px;
-  display: grid; place-items: center;
-  background: linear-gradient(140deg, rgba(124,92,255,.25), rgba(55,184,255,.18));
-  border: 1px solid var(--line);
-  margin: 0 auto 2px auto;
-  transition: transform .3s cubic-bezier(.4,0,.2,1);
-}
-.drop:hover .sw-drop-icon { transform: translateY(-3px) scale(1.04); }
-.sw-drop-icon svg {
-  width: 27px; height: 27px; fill: none; stroke: var(--accent);
-  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
-}
-.drop strong {
-  font-size: 1.3rem !important;
-  font-weight: 750 !important;
-  letter-spacing: -.015em !important;
-  color: var(--ink) !important;
-}
-.drop span {
-  color: var(--muted) !important;
-  font-size: .9rem !important;
-}
-ul { gap: 18px !important; }
-li {
-  background: var(--surface) !important;
-  border: 1px solid var(--line) !important;
-  border-radius: 22px !important;
-  padding: 16px !important;
-  box-shadow: 0 12px 34px rgba(0,0,0,.3) !important;
-  color: var(--ink) !important;
-}
-.loupe {
-  background: #000 !important;
-  box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--line) !important;
-}
-.loupe.pick {
-  box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--warn) !important;
-}
-.stage {
-  background: #000 !important;
-  border-radius: 16px !important;
-  box-shadow: inset 0 0 0 1px var(--line) !important;
-}
-.stage.pick { outline: 3px solid var(--warn) !important; outline-offset: -3px !important; }
-.name { color: var(--ink) !important; font-weight: 700 !important; }
-.status { color: var(--muted) !important; }
-.status.ok { color: var(--ok) !important; }
-.status.warn { color: var(--warn) !important; }
-.tag {
-  background: rgba(0,0,0,.68) !important;
-  color: #fff !important;
-  backdrop-filter: blur(6px);
-  font-weight: 700 !important;
-  padding: 5px 13px !important;
-  font-size: .8rem !important;
-}
-.stage .tag.good, .loupe .tag.good {
-  background: linear-gradient(135deg, var(--accent), var(--accent2)) !important;
-  color: #fff !important;
-}
-.track {
-  background: rgba(255,255,255,.16) !important;
-  height: 6px !important;
-  border-radius: 999px !important;
-}
-.track i {
-  background: linear-gradient(90deg, var(--accent), var(--accent2)) !important;
-  border-radius: 999px !important;
-}
-button, .primary, .ghost {
-  border-radius: 12px !important;
-  font-weight: 700 !important;
-  transition: all .18s ease !important;
-  min-height: 44px !important;
-  padding: 10px 18px !important;
-  font-size: .92rem !important;
-}
-.primary {
-  background: linear-gradient(135deg, var(--accent), var(--accent2)) !important;
-  color: #fff !important;
-  border: 0 !important;
-  box-shadow: 0 8px 24px -10px var(--accent) !important;
-}
-.primary:hover { filter: brightness(1.08); }
-.ghost {
-  background: rgba(255,255,255,.07) !important;
-  color: var(--ink) !important;
-  border: 1px solid var(--line) !important;
-}
-.ghost:hover { background: rgba(255,255,255,.13) !important; }
-button[disabled] { opacity: .42 !important; cursor: not-allowed !important; }
-dialog {
-  border: 1px solid var(--line) !important;
-  border-radius: 20px !important;
-  background: var(--bg) !important;
-  color: var(--ink) !important;
-  box-shadow: 0 24px 70px rgba(0,0,0,.65) !important;
-}
-dialog::backdrop { background: rgba(6,8,16,.82) !important; backdrop-filter: blur(4px); }
-dialog p { color: var(--muted) !important; }
-.actions {
-  gap: 8px !important;
-  justify-content: center !important;
-  margin-top: 8px !important;
-}
-.bar {
-  margin: 18px 0 10px !important;
-}
-.bar p { color: var(--muted) !important; }
+html, body { background: transparent !important; color: var(--ink) !important; margin:0 !important; padding:0 !important; overflow-x:hidden !important; }
+main { max-width:100% !important; margin:0 !important; padding:0 0 18px 0 !important; }
+main > h1, main > .lede, main > .note { display:none !important; }
+.inapp { background:linear-gradient(135deg,var(--accent),var(--accent2)) !important; color:#fff !important; border-radius:14px !important; padding:13px 16px !important; font-size:.88rem !important; border:0 !important; margin:0 0 16px 0 !important; }
+.drop { align-items:center !important; text-align:center !important; justify-content:center !important; gap:12px !important; padding:36px 18px !important; border:2px dashed var(--line) !important; border-radius:22px !important; background:var(--surface) !important; transition:all .25s cubic-bezier(.4,0,.2,1) !important; position:relative !important; overflow:hidden !important; }
+.drop:hover, .drop.over { border-color:var(--accent) !important; background:rgba(255,255,255,.075) !important; }
+.sw-drop-icon { width:64px; height:64px; border-radius:19px; display:grid; place-items:center; background:linear-gradient(140deg,rgba(124,92,255,.25),rgba(55,184,255,.18)); border:1px solid var(--line); margin:0 auto 2px auto; }
+.sw-drop-icon svg { width:27px; height:27px; fill:none; stroke:var(--accent); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.drop strong { font-size:1.3rem !important; font-weight:750 !important; color:var(--ink) !important; }
+.drop span { color:var(--muted) !important; font-size:.9rem !important; }
+ul { gap:18px !important; }
+li { background:var(--surface) !important; border:1px solid var(--line) !important; border-radius:22px !important; padding:16px !important; box-shadow:0 12px 34px rgba(0,0,0,.3) !important; color:var(--ink) !important; }
+.loupe { background:#000 !important; box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--line) !important; }
+.stage { background:#000 !important; border-radius:16px !important; box-shadow:inset 0 0 0 1px var(--line) !important; }
+.name { color:var(--ink) !important; font-weight:700 !important; }
+.status { color:var(--muted) !important; }
+.status.ok { color:var(--ok) !important; }
+.status.warn { color:var(--warn) !important; }
+.tag { background:rgba(0,0,0,.68) !important; color:#fff !important; backdrop-filter:blur(6px); font-weight:700 !important; padding:5px 13px !important; font-size:.8rem !important; }
+button, .primary, .ghost { border-radius:12px !important; font-weight:700 !important; min-height:44px !important; padding:10px 18px !important; font-size:.92rem !important; }
+.primary { background:linear-gradient(135deg,var(--accent),var(--accent2)) !important; color:#fff !important; border:0 !important; box-shadow:0 8px 24px -10px var(--accent) !important; }
+.ghost { background:rgba(255,255,255,.07) !important; color:var(--ink) !important; border:1px solid var(--line) !important; }
 </style>
-
-<script id="sw-android-bridge">
-(function(){
-  var ENGINE = "image";
-
-  /* Theme init & sync */
-  try {
-    var savedTheme = localStorage.getItem('sw-theme') || 'dark';
-    document.documentElement.dataset.theme = savedTheme;
-  } catch(e) {}
-
-  /* Capture all created Blob URLs so saving is instant & reliable */
-  var _origCreate = URL.createObjectURL ? URL.createObjectURL.bind(URL) : null;
-  var _blobs = new Map();
-  if (_origCreate) {
-    URL.createObjectURL = function(obj) {
-      var url = _origCreate(obj);
-      try {
-        if (obj && (obj instanceof Blob || obj instanceof File)) {
-          _blobs.set(url, obj);
-          if (_blobs.size > 60) {
-            var k = _blobs.keys().next().value;
-            _blobs.delete(k);
-          }
-        }
-      } catch(e) {}
-      return url;
-    };
-  }
-
-  async function saveBlobChunked(blob, filename) {
-    if (window.Android && window.Android.startFile) {
-      var CHUNK = 256 * 1024;
-      var buf = await blob.arrayBuffer();
-      var bytes = new Uint8Array(buf);
-      window.Android.startFile(filename, blob.type || 'application/octet-stream', bytes.length);
-      for (var i = 0; i < bytes.length; i += CHUNK) {
-        var slice = bytes.subarray(i, Math.min(i + CHUNK, bytes.length));
-        var bin = '';
-        for (var j = 0; j < slice.length; j++) bin += String.fromCharCode(slice[j]);
-        window.Android.appendChunk(btoa(bin));
-        if (i % (1024 * 1024) < CHUNK) await new Promise(function(r){ setTimeout(r, 0); });
-      }
-      window.Android.finishFile();
-      return true;
-    }
-    var a = document.createElement('a');
-    var url = _origCreate ? _origCreate(blob) : URL.createObjectURL(blob);
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 6000);
-    return true;
-  }
-  window.saveBlobToDevice = saveBlobChunked;
-  window.saveBlob = saveBlobChunked;
-
-  async function resolveAnchorBlob(a) {
-    if (!a) return null;
-    var href = a.href;
-    if (_blobs.has(href)) return _blobs.get(href);
-    if (href && href.indexOf('blob:') === 0) {
-      try {
-        var r = await fetch(href);
-        return await r.blob();
-      } catch(e) {}
-    }
-    return null;
-  }
-
-  /* Intercept user taps on <a download> */
-  document.addEventListener('click', async function(e){
-    var a = e.target && e.target.closest ? e.target.closest('a[download]') : null;
-    if (!a || !a.href || !window.Android) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    var blob = await resolveAnchorBlob(a);
-    if (blob) await saveBlobChunked(blob, a.download || 'download');
-    else if (window.Android.toast) window.Android.toast('Could not read blob to save');
-  }, true);
-
-  /* Intercept programmatic a.click() on detached anchors */
-  var origClick = HTMLAnchorElement.prototype.click;
-  HTMLAnchorElement.prototype.click = function() {
-    var self = this;
-    if (self.download && self.href && window.Android) {
-      resolveAnchorBlob(self).then(function(blob){
-        if (blob) saveBlobChunked(blob, self.download || 'download');
-      });
-      return;
-    }
-    return origClick.apply(this, arguments);
-  };
-
-  /* Auto-height reporting to parent shell */
-  var resizeTimer = null;
-  function postHeight() {
-    var h = Math.max(
-      document.body ? document.body.scrollHeight : 0,
-      document.documentElement ? document.documentElement.scrollHeight : 0
-    );
-    if (h > 0) {
-      window.parent.postMessage({ type: 'sw-height', engine: ENGINE, height: h + 26 }, '*');
-    }
-  }
-  function scheduleHeight() {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(postHeight, 70);
-  }
-
-  window.addEventListener('message', function(ev){
-    var d = ev.data || {};
-    if (d.type === 'sw-theme' && d.theme) {
-      document.documentElement.dataset.theme = d.theme;
-    }
-    if (d.type === 'sw-measure') {
-      postHeight();
-    }
-  });
-
-  window.addEventListener('DOMContentLoaded', function(){
-    postHeight();
-    setTimeout(postHeight, 350);
-    try {
-      if (window.ResizeObserver) {
-        new ResizeObserver(scheduleHeight).observe(document.documentElement);
-        if (document.body) new ResizeObserver(scheduleHeight).observe(document.body);
-      }
-      if (window.MutationObserver && document.body) {
-        new MutationObserver(scheduleHeight).observe(document.body, {
-          childList: true, subtree: true, attributes: true
-        });
-      }
-    } catch(e) {}
-  });
-  window.addEventListener('load', function(){ setTimeout(postHeight, 200); });
-  setInterval(postHeight, 1200);
-})();
-</script>
 </head>
 <body>
 <main>
@@ -1032,6 +754,268 @@ $("saveAll").addEventListener("click", async () => {
   btn.textContent = r === "saved" ? "Saved" : "Save all as zip";
   setTimeout(() => { btn.textContent = "Save all as zip"; updateBar(); }, 1600);
 });
+</script>
+
+<script src="sw-image-core.js"></script>
+<script id="sw-image-bridge">
+(function(){
+  const ENGINE='image';
+  let settings={ preset:'gemini', imageFormat:'png', imageQuality:0.95, exifScrub:true, keepScreenOn:true, autoHistory:true, aiInpaintLevel:0, aiUpscale:1, saveFolder:'pictures', lang:'en', customMask:null, regionLock:'auto' };
+  let keepTimer=null;
+
+  function post(msg){ try{ window.parent.postMessage(msg,'*'); }catch(e){} }
+  function keepAwake(on){
+    post({type:'sw-keep-awake', engine:ENGINE, on:on});
+    clearTimeout(keepTimer);
+    if(on) keepTimer=setTimeout(()=>post({type:'sw-keep-awake', engine:ENGINE, on:false}), 120000);
+  }
+  function toast(text){ post({type:'sw-toast', text:text}); }
+
+  async function saveBlobChunked(blob, filename, folder){
+    if (window.Android && window.Android.startFile){
+      const CHUNK=256*1024;
+      const buf=await blob.arrayBuffer();
+      const bytes=new Uint8Array(buf);
+      window.Android.startFile(filename, blob.type||'application/octet-stream', bytes.length, folder||'pictures');
+      for(let i=0;i<bytes.length;i+=CHUNK){
+        const slice=bytes.subarray(i,Math.min(i+CHUNK,bytes.length));
+        let bin='';
+        for(let j=0;j<slice.length;j++) bin+=String.fromCharCode(slice[j]);
+        window.Android.appendChunk(btoa(bin));
+        if(i%(1024*1024)<CHUNK) await new Promise(r=>setTimeout(r,0));
+      }
+      window.Android.finishFile();
+      return true;
+    }
+    const a=document.createElement('a');
+    const url=URL.createObjectURL(blob);
+    a.href=url; a.download=filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+    return true;
+  }
+
+  // capture blob urls
+  const _blobs=new Map();
+  const _origCreate=URL.createObjectURL.bind(URL);
+  URL.createObjectURL=function(obj){
+    const url=_origCreate(obj);
+    try{ if(obj instanceof Blob) _blobs.set(url,obj); }catch(e){}
+    return url;
+  };
+  async function resolveBlob(a){
+    if(_blobs.has(a.href)) return _blobs.get(a.href);
+    if(a.href && a.href.indexOf('blob:')===0){
+      try{ const r=await fetch(a.href); return await r.blob(); }catch(e){}
+    }
+    return null;
+  }
+
+  let worker=null;
+  try{ worker=new Worker('sw-worker.js'); }catch(e){ worker=null; }
+  function workerUpscale(data,w,h,factor){
+    if(!worker) return Promise.resolve(null);
+    return new Promise(resolve=>{
+      const id=Date.now()+Math.random();
+      const handler=ev=>{
+        if(ev.data && ev.data.id===id){
+          worker.removeEventListener('message',handler);
+          if(ev.data.ok) resolve({data:ev.data.data,w:ev.data.w,h:ev.data.h});
+          else resolve(null);
+        }
+      };
+      worker.addEventListener('message',handler);
+      worker.postMessage({cmd:'upscale', id, data:data, w, h, factor}, [data.buffer]);
+      setTimeout(()=>{ worker.removeEventListener('message',handler); resolve(null); }, 20000);
+    });
+  }
+
+  async function exportCanvas(canvas, fmt, quality){
+    const tryTypes = [];
+    if(fmt==='jpeg'||fmt==='jpg') tryTypes.push('image/jpeg');
+    else if(fmt==='webp') tryTypes.push('image/webp');
+    else if(fmt==='avif') tryTypes.push('image/avif');
+    else tryTypes.push('image/png');
+    tryTypes.push('image/png');
+    for(const t of tryTypes){
+      const blob=await new Promise(r=>canvas.toBlob(r,t,quality));
+      if(blob && blob.size>0) return {blob, type:t};
+    }
+    return null;
+  }
+
+  async function finalizeImage(blob, filename, a){
+    try{
+      const bmp=await createImageBitmap(blob);
+      let w=bmp.width, h=bmp.height;
+      let canvas=document.createElement('canvas');
+      canvas.width=w; canvas.height=h;
+      let ctx=canvas.getContext('2d');
+      ctx.drawImage(bmp,0,0);
+      bmp.close && bmp.close();
+
+      const factor = settings.aiUpscale||1;
+      if(factor>1){
+        const imgData=ctx.getImageData(0,0,w,h);
+        let up=null;
+        if(worker && w*h>500000){
+          up=await workerUpscale(imgData.data, w, h, factor);
+        }
+        if(!up){
+          const res=SWCore.upscaleImageData(imgData.data,w,h,factor);
+          up={data:res.data,w:res.w,h:res.h};
+        }
+        const nc=document.createElement('canvas');
+        nc.width=up.w; nc.height=up.h;
+        nc.getContext('2d').putImageData(new ImageData(up.data, up.w, up.h),0,0);
+        canvas=nc; w=up.w; h=up.h; ctx=nc.getContext('2d');
+      }
+
+      const fmt = settings.imageFormat||'png';
+      const q = settings.imageQuality||0.95;
+      const exp = await exportCanvas(canvas, fmt, q);
+      if(!exp){ toast('Export failed'); return; }
+
+      const ext = exp.type.includes('jpeg')?'jpg':exp.type.includes('webp')?'webp':exp.type.includes('avif')?'avif':'png';
+      const outName = filename.replace(/\.[^.]+$/,'') + '-SW-Clean.' + ext;
+
+      // thumbnail
+      let thumb='';
+      try{
+        const tc=document.createElement('canvas');
+        const tw=160, th=Math.max(1, Math.round(h*160/w));
+        tc.width=tw; tc.height=th;
+        tc.getContext('2d').drawImage(canvas,0,0,tw,th);
+        thumb=tc.toDataURL('image/jpeg',0.7);
+      }catch(e){}
+
+      if(settings.autoHistory){
+        post({type:'sw-history-add', engine:ENGINE, kind:'image', name:outName, blob:exp.blob, thumb:thumb, size:exp.blob.size});
+      }
+      const folder = settings.saveFolder==='downloads'?'downloads':(settings.saveFolder==='pictures'?'pictures':'pictures');
+      await saveBlobChunked(exp.blob, outName, folder);
+      toast('Saved: '+outName);
+    }catch(err){
+      console.error(err);
+      toast('Save failed: '+(err&&err.message?err.message:err));
+    }
+  }
+
+  function interceptAnchor(a){
+    return new Promise(async resolve=>{
+      const blob=await resolveBlob(a);
+      const name=a.download||'download';
+      if(!blob){ resolve(false); return; }
+      if(name.toLowerCase().endsWith('.zip')){
+        await saveBlobChunked(blob, name, 'downloads');
+        resolve(true);
+        return;
+      }
+      await finalizeImage(blob, name, a);
+      resolve(true);
+    });
+  }
+
+  document.addEventListener('click', e=>{
+    const a=e.target && e.target.closest ? e.target.closest('a[download]') : null;
+    if(!a) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    interceptAnchor(a);
+  }, true);
+
+  const origClick=HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click=function(){
+    if(this.download && this.href){
+      interceptAnchor(this);
+      return;
+    }
+    return origClick.apply(this,arguments);
+  };
+
+  // override removeSmallStar for presets/custom/AI
+  const origRemove = window.removeSmallStar;
+  window.removeSmallStar = function(px,w,h,hint,lossy){
+    const needCore = settings.preset!=='gemini' || settings.customMask || settings.aiInpaintLevel>0;
+    if(!needCore && typeof origRemove==='function'){
+      return origRemove(px,w,h,hint,lossy);
+    }
+    let res = SWCore.removeStarPixels(px,w,h,hint,lossy,settings);
+    if((!res || !res.ok) && typeof origRemove==='function'){
+      res = origRemove(px,w,h,hint,lossy);
+    }
+    return res || {ok:false};
+  };
+
+  function applyLang(lang){
+    if(lang!=='ta') return;
+    const map = {
+      'Add your photo here':'உங்கள் படத்தை இங்கே சேர்க்கவும்',
+      'tap to choose, or drop it here · one or many':'தட்டி தேர்வு செய்யவும் · ஒன்று அல்லது பல',
+      'Save all as zip':'அனைத்தையும் ZIP ஆக சேமி',
+      'Photos are saved as PNG, the same size as the original. The hidden SynthID mark inside the photo is not touched.':'படங்கள் PNG ஆக சேமிக்கப்படும். SynthID மாற்றப்படாது.',
+      'Use it on pictures you made yourself. If AI made it, say so when you post.':'நீங்கள் உருவாக்கிய படங்களுக்கு மட்டும் பயன்படுத்தவும்.'
+    };
+    const walker=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while((node=walker.nextNode())){
+      const t=node.nodeValue.trim();
+      if(map[t]) node.nodeValue=node.nodeValue.replace(t, map[t]);
+    }
+  }
+
+  window.addEventListener('message', ev=>{
+    const d=ev.data||{};
+    if(d.type==='sw-theme'){ document.documentElement.dataset.theme=d.theme; }
+    if(d.type==='sw-settings'){ settings=Object.assign(settings, d.settings||{}); }
+    if(d.type==='sw-lang'){ settings.lang=d.lang; applyLang(d.lang); }
+    if(d.type==='sw-open-files'){
+      (async()=>{
+        const files=[];
+        for(const it of (d.files||[])){
+          try{
+            const r=await fetch(it.url);
+            const b=await r.blob();
+            files.push(new File([b], it.name||('shared_'+files.length), {type:it.type||b.type}));
+          }catch(e){}
+        }
+        if(!files.length) return;
+        const input=document.getElementById('file')||document.querySelector('input[type=file]');
+        if(!input){ toast('Input not found'); return; }
+        const dt=new DataTransfer();
+        for(const f of files) dt.items.add(f);
+        input.files=dt.files;
+        input.dispatchEvent(new Event('change',{bubbles:true}));
+        keepAwake(true);
+      })();
+    }
+    if(d.type==='sw-measure'){ postHeight(); }
+  });
+
+  function postHeight(){
+    const h=Math.max(document.body?document.body.scrollHeight:0, document.documentElement?document.documentElement.scrollHeight:0);
+    if(h>0) post({type:'sw-height', engine:ENGINE, height:h+28});
+  }
+  let rt=null;
+  function scheduleHeight(){ clearTimeout(rt); rt=setTimeout(postHeight,80); }
+  window.addEventListener('DOMContentLoaded',()=>{
+    postHeight(); setTimeout(postHeight,300);
+    try{
+      if(window.ResizeObserver){
+        new ResizeObserver(scheduleHeight).observe(document.documentElement);
+        if(document.body) new ResizeObserver(scheduleHeight).observe(document.body);
+      }
+      if(window.MutationObserver && document.body){
+        new MutationObserver(scheduleHeight).observe(document.body,{childList:true,subtree:true,attributes:true});
+      }
+    }catch(e){}
+    const input=document.getElementById('file');
+    if(input){
+      input.addEventListener('change',()=>{ if(input.files && input.files.length) keepAwake(true); }, true);
+    }
+  });
+  setInterval(postHeight, 1200);
+  window.swOnShared = ()=>{};
+})();
 </script>
 </body>
 </html>
