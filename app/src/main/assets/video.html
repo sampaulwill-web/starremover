@@ -46,13 +46,634 @@ body{margin:0;background:transparent;color:var(--text);font-family:ui-sans-serif
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .note{font-size:.78rem;color:var(--muted);margin:8px 2px 0}
 </style>
+
+<!-- SW_V35_CINEMA_FORGE_CSS_START -->
+<style id="sw-v35-cf-css">
+  .cf-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    padding: 5px;
+    margin-bottom: 12px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .cf-tab {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 4px;
+    border-radius: 11px;
+    font-size: .72rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    line-height: 1.15;
+    text-align: center;
+    transition: all .18s var(--ease);
+  }
+  .cf-tab .cf-ico { font-size: 1rem; line-height: 1; }
+  .cf-tab.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    box-shadow: 0 6px 18px -6px var(--accent);
+  }
+  .cf-pane[hidden] { display: none !important; }
+  .cf-card {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .cf-title {
+    font-weight: 850;
+    font-size: .95rem;
+    margin: 0 0 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cf-sub { font-size: .78rem; color: var(--muted); margin: 0 0 12px; }
+  .cf-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 6px;
+    padding: 22px 14px;
+    border: 2px dashed var(--border);
+    border-radius: 16px;
+    background: var(--surface2);
+    cursor: pointer;
+    transition: border-color .2s;
+  }
+  .cf-drop:hover { border-color: var(--accent); }
+  .cf-drop strong { font-size: .95rem; color: var(--text); }
+  .cf-drop span { font-size: .78rem; color: var(--muted); }
+  .cf-drop input { display: none; }
+
+  .cf-player-box {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #05070d;
+    border: 1px solid var(--border);
+    margin: 10px 0;
+  }
+  .cf-player-box video, .cf-player-box canvas {
+    display: block;
+    width: 100%;
+    max-height: 46vh;
+    object-fit: contain;
+    background: #000;
+  }
+  .cf-time-badge {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    background: rgba(0, 0, 0, 0.72);
+    color: #fff;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
+  /* Visual Filmstrip Timeline Scrubber */
+  .cf-timeline-wrap {
+    position: relative;
+    height: 62px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0b0f1c;
+    border: 1px solid var(--border);
+    margin: 10px 0;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .cf-strip {
+    display: flex;
+    width: 100%;
+    height: 100%;
+  }
+  .cf-strip img {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .cf-dim {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.68);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .cf-dim.l { left: 0; width: 0%; }
+  .cf-dim.r { right: 0; width: 0%; }
+  .cf-sel-box {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0%;
+    right: 0%;
+    border-top: 3px solid var(--accent2);
+    border-bottom: 3px solid var(--accent2);
+    pointer-events: none;
+    z-index: 3;
+  }
+  .cf-handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 22px;
+    background: linear-gradient(180deg, var(--accent), var(--accent2));
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: ew-resize;
+    touch-action: none;
+    z-index: 5;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.6);
+  }
+  .cf-handle.l { left: 0%; border-radius: 8px 0 0 8px; }
+  .cf-handle.r { left: calc(100% - 22px); border-radius: 0 8px 8px 0; }
+  .cf-playhead {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0%;
+    width: 2.5px;
+    background: #ffc457;
+    box-shadow: 0 0 8px #ffc457;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .cf-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 8px 0;
+  }
+  .cf-stepper {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 8px 0;
+  }
+  .cf-stepper button {
+    min-height: 36px;
+    padding: 6px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-weight: 800;
+    font-size: .78rem;
+    cursor: pointer;
+  }
+  .cf-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 8px 0;
+  }
+  .cf-field { display: flex; flex-direction: column; gap: 4px; }
+  .cf-field label { font-size: .73rem; font-weight: 750; color: var(--muted); }
+  .cf-field select, .cf-field input[type=number] {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    color: var(--text);
+    font-size: .82rem;
+  }
+  .cf-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .cf-toggle input { width: 17px; height: 17px; accent-color: var(--accent); }
+
+  .cf-pbar {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .cf-pbar i {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--ok));
+    transition: width .15s;
+  }
+
+  /* 4K Grabbed Frames Gallery */
+  .cf-frames-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .cf-frame-tile {
+    position: relative;
+    border-radius: 11px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #000;
+  }
+  .cf-frame-tile img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; }
+  .cf-frame-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 6px;
+    background: rgba(0, 0, 0, 0.78);
+    font-size: .68rem;
+    color: #fff;
+  }
+  .cf-frame-bar button {
+    border: 0;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: .68rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* Multi-Clip Stitcher List */
+  .cf-clip-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+  .cf-clip-item {
+    display: grid;
+    grid-template-columns: 62px 1fr auto;
+    gap: 10px;
+    align-items: center;
+    padding: 9px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .cf-clip-thumb {
+    width: 62px;
+    height: 46px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #000;
+  }
+  .cf-clip-meta { min-width: 0; }
+  .cf-clip-name { font-weight: 750; font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cf-clip-sub { font-size: .72rem; color: var(--muted); }
+  .cf-clip-btns { display: flex; gap: 4px; }
+  .cf-clip-btns button {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 8px;
+    width: 28px;
+    height: 28px;
+    font-size: .75rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* Smart Compressor Preset Pills */
+  .cf-presets {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .cf-preset-btn {
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    border-radius: 14px;
+    padding: 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: all .18s;
+  }
+  .cf-preset-btn b { display: block; font-size: .82rem; margin-bottom: 2px; }
+  .cf-preset-btn span { font-size: .71rem; color: var(--muted); }
+  .cf-preset-btn.active {
+    border-color: var(--accent2);
+    background: rgba(124, 92, 255, 0.16);
+    box-shadow: 0 0 0 1px var(--accent2);
+  }
+  .cf-savings-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(74, 222, 128, 0.35);
+    background: rgba(74, 222, 128, 0.08);
+    font-size: .82rem;
+    font-weight: 750;
+    margin: 10px 0;
+  }
+  .cf-out-box {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(74, 222, 128, 0.38);
+    background: rgba(74, 222, 128, 0.07);
+  }
+  .cf-out-box video { width: 100%; max-height: 40vh; border-radius: 10px; background: #000; display: block; margin-bottom: 8px; }
+
+  @media (max-width: 440px) {
+    .cf-grid-2, .cf-presets { grid-template-columns: 1fr; }
+    .cf-frames-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+<!-- SW_V35_CINEMA_FORGE_CSS_END -->
 </head>
 <body>
 <div class="wrap">
   <div class="status-bar">
-    <span>Engine: <b>Mediabunny Legacy + SW Transcode</b></span>
+    <span>Engine: <b>Cinema Forge v3.5 · Offline Studio</b></span>
     <span id="queueBadge" class="badge">Ready</span>
   </div>
+  <!-- SW_V35_CINEMA_FORGE_UI_START -->
+  <div class="cf-nav" id="cfNav" role="tablist">
+    <button type="button" class="cf-tab active" data-cf="cleaner"><span class="cf-ico">✨</span><span>Star<br>Cleaner</span></button>
+    <button type="button" class="cf-tab" data-cf="timeline"><span class="cf-ico">✂️</span><span>Timeline<br>&amp; 4K Frame</span></button>
+    <button type="button" class="cf-tab" data-cf="stitcher"><span class="cf-ico">🎬</span><span>Stitcher<br>+ MP3</span></button>
+    <button type="button" class="cf-tab" data-cf="compress"><span class="cf-ico">🗜️</span><span>Smart<br>Compress</span></button>
+  </div>
+
+  <!-- PANE 2: VISUAL TIMELINE SCRUBBER + 4K FRAME GRABBER -->
+  <div id="cfPaneTimeline" class="cf-pane" hidden>
+    <div class="cf-card">
+      <div class="cf-title">
+        <span>✂️ Visual Timeline &amp; 4K Frame Grabber</span>
+        <span id="tlResBadge" class="badge" hidden>HD</span>
+      </div>
+      <p class="cf-sub">Drag the glowing trim handles visually, step frame-by-frame, or grab full original-resolution 4K snapshots.</p>
+
+      <label class="cf-drop" id="tlDrop">
+        <input type="file" id="tlFileInput" accept="video/*">
+        <strong>🎞️ Tap to choose a video</strong>
+        <span>MP4, MOV, WebM · Visual 10-frame filmstrip + instant 4K frame capture</span>
+      </label>
+
+      <div id="tlWorkspace" hidden>
+        <div class="cf-player-box">
+          <video id="tlVideo" playsinline preload="auto"></video>
+          <span class="cf-time-badge" id="tlTimeBadge">00:00.0 / 00:00.0</span>
+        </div>
+
+        <div class="cf-stepper">
+          <button type="button" id="tlBack1s">⏪ -1s</button>
+          <button type="button" id="tlBack1f">◀ -1f</button>
+          <button type="button" id="tlPlayBtn" style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0">▶ Play Loop</button>
+          <button type="button" id="tlFwd1f">+1f ▶</button>
+          <button type="button" id="tlFwd1s">+1s ⏩</button>
+        </div>
+
+        <div class="cf-timeline-wrap" id="tlBar">
+          <div class="cf-strip" id="tlStrip"></div>
+          <div class="cf-dim l" id="tlDimL"></div>
+          <div class="cf-dim r" id="tlDimR"></div>
+          <div class="cf-sel-box" id="tlSelBox"></div>
+          <div class="cf-playhead" id="tlPlayhead"></div>
+          <div class="cf-handle l" id="tlHandleL">┃</div>
+          <div class="cf-handle r" id="tlHandleR">┃</div>
+        </div>
+
+        <div class="cf-row" style="font-size:.78rem;font-weight:750">
+          <span>Start: <b id="tlStartTxt">00:00.0</b></span>
+          <span style="color:var(--accent2)">Clip: <b id="tlSpanTxt">00:00.0</b></span>
+          <span>End: <b id="tlEndTxt">00:00.0</b></span>
+        </div>
+
+        <div class="cf-row">
+          <label class="cf-toggle"><input type="checkbox" id="tlCleanFrame" checked> ✨ Auto-Clean Gemini Star on 4K Grab</label>
+          <select id="tlFrameFmt" style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:5px 8px;color:var(--text);font-size:.78rem">
+            <option value="png">PNG Lossless</option>
+            <option value="jpeg">JPG 95%</option>
+          </select>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="tlGrabBtn">📸 Grab 4K Frame</button>
+          <button type="button" class="btn sm" id="tlBurstBtn">⚡ 6-Frame Burst</button>
+          <button type="button" class="btn sm" id="tlExportTrimBtn">✂️ Export Trimmed MP4</button>
+        </div>
+
+        <div id="tlProgressWrap" hidden>
+          <div class="cf-pbar"><i id="tlPFill"></i></div>
+          <div id="tlPText" class="cf-sub" style="margin:0">Exporting...</div>
+        </div>
+
+        <div id="tlTrimOut" class="cf-out-box" hidden></div>
+        <div id="tlFramesHost" class="cf-frames-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANE 3: MULTI-CLIP AI VIDEO STITCHER + MP3 AUDIO -->
+  <div id="cfPaneStitcher" class="cf-pane" hidden>
+    <div class="cf-card">
+      <div class="cf-title">
+        <span>🎬 Multi-Clip Stitcher + MP3 Audio</span>
+        <span id="stCountBadge" class="badge">0 clips</span>
+      </div>
+      <p class="cf-sub">Combine up to 20 AI clips (5–8s Veo/Flow/PixVerse clips) with smooth transitions, watermark removal &amp; your MP3 soundtrack.</p>
+
+      <label class="cf-drop">
+        <input type="file" id="stClipInput" accept="video/*" multiple>
+        <strong>➕ Add Video Clips (1 to 20)</strong>
+        <span>Reorder clips, add transitions &amp; stitch into one seamless HD video</span>
+      </label>
+
+      <div id="stClipList" class="cf-clip-list"></div>
+
+      <div id="stControls" hidden>
+        <div class="cf-grid-2">
+          <div class="cf-field">
+            <label>Transition Style</label>
+            <select id="stTransition">
+              <option value="crossfade" selected>✨ Crossfade (0.5s)</option>
+              <option value="fadeblack">🌑 Fade to Black (0.6s)</option>
+              <option value="zoom">🔍 Zoom Dissolve (0.5s)</option>
+              <option value="slide">➡️ Slide Wipe (0.5s)</option>
+              <option value="none">✂️ Hard Cut (None)</option>
+            </select>
+          </div>
+          <div class="cf-field">
+            <label>Output Aspect Ratio</label>
+            <select id="stAspect">
+              <option value="auto" selected>Auto (Match 1st Clip)</option>
+              <option value="9:16">9:16 Reels / Shorts (720p)</option>
+              <option value="9:16-hd">9:16 Full HD (1080×1920)</option>
+              <option value="16:9">16:9 YouTube (720p)</option>
+              <option value="16:9-hd">16:9 Full HD (1920×1080)</option>
+              <option value="1:1">1:1 Square (1080×1080)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="cf-card" style="padding:10px;margin:10px 0;background:var(--surface2)">
+          <div class="cf-row" style="margin:0 0 8px">
+            <strong style="font-size:.84rem">🎵 Background MP3 / Audio Track</strong>
+            <label class="btn sm" style="margin:0;cursor:pointer">
+              <input type="file" id="stMp3Input" accept="audio/*,.mp3,.wav,.m4a,.aac" hidden>
+              <span>Choose MP3</span>
+            </label>
+          </div>
+          <div id="stMp3Info" class="cf-sub" style="margin:0 0 8px">No audio selected (uses Fast Offline MP4 Engine)</div>
+          <div class="cf-grid-2" id="stAudioControls" hidden>
+            <div class="cf-field">
+              <label>MP3 Start Offset (sec)</label>
+              <input type="number" id="stMp3Offset" min="0" step="0.5" value="0">
+            </div>
+            <div class="cf-field">
+              <label>Music Vol (<span id="stMp3VolTxt">85%</span>)</label>
+              <input type="range" id="stMp3Vol" min="0" max="100" value="85" style="accent-color:var(--accent)">
+            </div>
+            <div class="cf-field">
+              <label>Original Clip Vol (<span id="stClipVolTxt">25%</span>)</label>
+              <input type="range" id="stClipVol" min="0" max="100" value="25" style="accent-color:var(--accent)">
+            </div>
+            <div class="cf-field">
+              <label>Audio Fade-Out Ending</label>
+              <select id="stFadeOut">
+                <option value="2" selected>Smooth 2s Fade-Out</option>
+                <option value="1">Quick 1s Fade-Out</option>
+                <option value="0">No Fade</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="cf-row">
+          <label class="cf-toggle"><input type="checkbox" id="stCleanStar"> ✨ Auto-Clean Gemini Star on all clips</label>
+          <span id="stTotalDur" class="badge ok">Total: 00:00.0</span>
+        </div>
+
+        <div class="cf-player-box" id="stPreviewBox" hidden>
+          <canvas id="stPreviewCanvas"></canvas>
+          <span class="cf-time-badge" id="stLiveBadge">Rendering...</span>
+        </div>
+
+        <div id="stProgressWrap" hidden>
+          <div class="cf-pbar"><i id="stPFill"></i></div>
+          <div id="stPText" class="cf-sub" style="margin:0">Preparing stitch...</div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="stRenderBtn">🚀 Stitch &amp; Render Video</button>
+          <button type="button" class="btn sm" id="stCancelBtn" hidden>⏹ Stop</button>
+          <button type="button" class="btn sm" id="stClearBtn">🗑 Clear Clips</button>
+        </div>
+
+        <div id="stOutBox" class="cf-out-box" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANE 4: SMART SIZE COMPRESSOR -->
+  <div id="cfPaneCompress" class="cf-pane" hidden>
+    <div class="cf-card">
+      <div class="cf-title">
+        <span>🗜️ Smart Size Compressor</span>
+        <span id="cpOrigBadge" class="badge" hidden>0 MB</span>
+      </div>
+      <p class="cf-sub">Shrink heavy videos for WhatsApp Status, Instagram Reels, or YouTube Shorts while keeping crisp HD clarity &amp; original audio.</p>
+
+      <label class="cf-drop">
+        <input type="file" id="cpFileInput" accept="video/*">
+        <strong>📦 Tap to choose video to compress</strong>
+        <span>100% Offline Hardware H.264 Compression · Original Audio Preserved</span>
+      </label>
+
+      <div id="cpWorkspace" hidden>
+        <div class="cf-presets" id="cpPresets">
+          <button type="button" class="cf-preset-btn active" data-cp="whatsapp">
+            <b>💬 WhatsApp Status</b>
+            <span>Max 14 MB · 720p Crisp</span>
+          </button>
+          <button type="button" class="cf-preset-btn" data-cp="reels">
+            <b>📱 Reels / Shorts HD</b>
+            <span>1080p · Balanced 4.5 Mbps</span>
+          </button>
+          <button type="button" class="cf-preset-btn" data-cp="lite">
+            <b>⚡ Ultra-Lite Share</b>
+            <span>480p · Smallest File Size</span>
+          </button>
+          <button type="button" class="cf-preset-btn" data-cp="custom">
+            <b>🎛️ Custom Target MB</b>
+            <span>Set exact size &amp; resolution</span>
+          </button>
+        </div>
+
+        <div class="cf-grid-2" id="cpCustomRow" hidden>
+          <div class="cf-field">
+            <label>Target Size (MB)</label>
+            <input type="number" id="cpTargetMB" min="1" max="500" step="1" value="10">
+          </div>
+          <div class="cf-field">
+            <label>Max Resolution</label>
+            <select id="cpMaxRes">
+              <option value="1080">1080p</option>
+              <option value="720" selected>720p</option>
+              <option value="480">480p</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="cf-savings-box">
+          <span id="cpEstText">Original: 0 MB → Est: ~0 MB</span>
+          <span id="cpSavePct" class="badge ok">-0%</span>
+        </div>
+
+        <div id="cpProgressWrap" hidden>
+          <div class="cf-pbar"><i id="cpPFill"></i></div>
+          <div id="cpPText" class="cf-sub" style="margin:0">Compressing...</div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="cpRunBtn">🗜️ Compress Now</button>
+          <button type="button" class="btn sm" id="cpCancelBtn" hidden>⏹ Stop</button>
+        </div>
+
+        <div id="cpOutBox" class="cf-out-box" hidden></div>
+      </div>
+    </div>
+  </div>
+<!-- SW_V35_CINEMA_FORGE_UI_END -->
   <iframe id="legacyFrame" class="legacy-frame" src="video-legacy.html" title="Video engine"></iframe>
   <div id="compareHost"></div>
 </div>
@@ -260,7 +881,7 @@ body{margin:0;background:transparent;color:var(--text);font-family:ui-sans-serif
     const step = 1/fps;
     const {lut} = buildGifPaletteLut();
     const frames = [];
-    const canvas = new OffscreenCanvas ? new OffscreenCanvas(w,h) : document.createElement('canvas');
+    const canvas = document.createElement('canvas');
     canvas.width=w; canvas.height=h;
     const ctx = canvas.getContext('2d', {willReadFrequently:true});
     const sink = new MB.VideoSampleSink(track);
@@ -326,7 +947,7 @@ body{margin:0;background:transparent;color:var(--text);font-family:ui-sans-serif
 
     await output.start();
 
-    const canvas = new OffscreenCanvas ? new OffscreenCanvas(outW,outH) : document.createElement('canvas');
+    const canvas = document.createElement('canvas');
     canvas.width=outW; canvas.height=outH;
     const ctx = canvas.getContext('2d', {willReadFrequently:true});
 
@@ -643,5 +1264,669 @@ body{margin:0;background:transparent;color:var(--text);font-family:ui-sans-serif
 
 
 
+
+<!-- SW_V35_CINEMA_FORGE_JS_START -->
+<script src="sw-image-core.js"></script>
+<script src="sw-cinema-forge.js"></script>
+<script id="sw-v35-cinema-controller">
+(function () {
+  'use strict';
+  const CF = window.SWCinemaForge;
+  if (!CF) return;
+
+  const nav = document.getElementById('cfNav');
+  const legacyFrame = document.getElementById('legacyFrame');
+  const compareHost = document.getElementById('compareHost');
+  const paneTL = document.getElementById('cfPaneTimeline');
+  const paneST = document.getElementById('cfPaneStitcher');
+  const paneCP = document.getElementById('cfPaneCompress');
+  const queueBadge = document.getElementById('queueBadge');
+
+  function post(msg) { try { window.parent.postMessage(msg, '*'); } catch (e) {} }
+  function toast(t) { post({ type: 'sw-toast', text: t }); }
+  function setStatus(txt, cls) {
+    if (!queueBadge) return;
+    queueBadge.textContent = txt;
+    queueBadge.className = 'badge ' + (cls || '');
+  }
+  function triggerHeight() {
+    setTimeout(() => {
+      const wrap = document.querySelector('.wrap');
+      const h = wrap ? Math.ceil(wrap.getBoundingClientRect().height + 16) : 340;
+      if (h > 140) post({ type: 'sw-height', engine: 'video', height: h });
+    }, 60);
+  }
+
+  function getAndroid() {
+    try { if (window.Android && window.Android.startFile) return window.Android; } catch (e) {}
+    try { if (window.parent && window.parent.Android && window.parent.Android.startFile) return window.parent.Android; } catch (e) {}
+    return null;
+  }
+
+  async function saveFile(blob, filename, folder) {
+    const A = getAndroid();
+    if (A && A.startFile) {
+      const CHUNK = 256 * 1024;
+      const buf = await blob.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      A.startFile(filename, blob.type || 'application/octet-stream', bytes.length, folder || 'movies');
+      for (let i = 0; i < bytes.length; i += CHUNK) {
+        const slice = bytes.subarray(i, Math.min(i + CHUNK, bytes.length));
+        let bin = '';
+        for (let j = 0; j < slice.length; j++) bin += String.fromCharCode(slice[j]);
+        A.appendChunk(btoa(bin));
+        if (i % (1024 * 1024) < CHUNK) await new Promise(r => setTimeout(r, 0));
+      }
+      A.finishFile();
+      return true;
+    }
+    const a = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    return true;
+  }
+
+  let MB_CACHE = null;
+  async function getMB() {
+    if (MB_CACHE) return MB_CACHE;
+    if (window.MB) { MB_CACHE = window.MB; return MB_CACHE; }
+    try {
+      const txt = await (await fetch('mb.js')).text();
+      (0, eval)(txt);
+      MB_CACHE = window.MB || (typeof MB !== 'undefined' ? MB : null);
+    } catch (e) {}
+    return MB_CACHE;
+  }
+
+  async function addVideoToHistory(blob, name) {
+    try {
+      const meta = await CF.loadVideoMeta(blob);
+      await CF.seekVideo(meta.video, Math.min(0.2, meta.duration * 0.2));
+      const c = document.createElement('canvas');
+      c.width = 160;
+      c.height = Math.max(1, Math.round(160 * meta.height / meta.width));
+      c.getContext('2d').drawImage(meta.video, 0, 0, c.width, c.height);
+      const thumb = c.toDataURL('image/jpeg', 0.7);
+      URL.revokeObjectURL(meta.url);
+      c.width = 1; c.height = 1;
+      post({ type: 'sw-history-add', engine: 'video', kind: 'video', name, blob, thumb, size: blob.size });
+    } catch (e) {}
+  }
+
+  // Mode Switcher
+  function switchMode(mode) {
+    Array.from(nav.querySelectorAll('.cf-tab')).forEach(b => b.classList.toggle('active', b.dataset.cf === mode));
+    if (legacyFrame) legacyFrame.hidden = (mode !== 'cleaner');
+    if (compareHost) compareHost.hidden = (mode !== 'cleaner');
+    paneTL.hidden = (mode !== 'timeline');
+    paneST.hidden = (mode !== 'stitcher');
+    paneCP.hidden = (mode !== 'compress');
+    triggerHeight();
+  }
+  nav.addEventListener('click', e => {
+    const b = e.target.closest('.cf-tab[data-cf]');
+    if (b) switchMode(b.dataset.cf);
+  });
+
+  // =========================================================================
+  // 1. TIMELINE SCRUBBER + 4K FRAME GRABBER CONTROLLER
+  // =========================================================================
+  let tlState = null;
+  const tlFileInput = document.getElementById('tlFileInput');
+  const tlWorkspace = document.getElementById('tlWorkspace');
+  const tlVideo = document.getElementById('tlVideo');
+  const tlBar = document.getElementById('tlBar');
+  const tlStrip = document.getElementById('tlStrip');
+  const tlDimL = document.getElementById('tlDimL');
+  const tlDimR = document.getElementById('tlDimR');
+  const tlSelBox = document.getElementById('tlSelBox');
+  const tlHandleL = document.getElementById('tlHandleL');
+  const tlHandleR = document.getElementById('tlHandleR');
+  const tlPlayhead = document.getElementById('tlPlayhead');
+  const tlTimeBadge = document.getElementById('tlTimeBadge');
+  const tlResBadge = document.getElementById('tlResBadge');
+  const tlPlayBtn = document.getElementById('tlPlayBtn');
+  const tlFramesHost = document.getElementById('tlFramesHost');
+  const tlTrimOut = document.getElementById('tlTrimOut');
+
+  function updateTimelineUI() {
+    if (!tlState) return;
+    const dur = Math.max(0.1, tlState.duration);
+    const pL = (tlState.start / dur) * 100;
+    const pR = (tlState.end / dur) * 100;
+    const pCur = (tlVideo.currentTime / dur) * 100;
+
+    tlDimL.style.width = pL.toFixed(2) + '%';
+    tlDimR.style.width = (100 - pR).toFixed(2) + '%';
+    tlSelBox.style.left = pL.toFixed(2) + '%';
+    tlSelBox.style.right = (100 - pR).toFixed(2) + '%';
+    tlHandleL.style.left = 'calc(' + pL.toFixed(2) + '% - 0px)';
+    tlHandleR.style.left = 'calc(' + pR.toFixed(2) + '% - 22px)';
+    tlPlayhead.style.left = pCur.toFixed(2) + '%';
+
+    document.getElementById('tlStartTxt').textContent = CF.fmtTime(tlState.start);
+    document.getElementById('tlEndTxt').textContent = CF.fmtTime(tlState.end);
+    document.getElementById('tlSpanTxt').textContent = CF.fmtTime(Math.max(0, tlState.end - tlState.start));
+    tlTimeBadge.textContent = CF.fmtTime(tlVideo.currentTime) + ' / ' + CF.fmtTime(dur);
+  }
+
+  async function loadIntoTimeline(file) {
+    if (tlState && tlState.url) URL.revokeObjectURL(tlState.url);
+    setStatus('Building filmstrip...', 'warn');
+    const url = URL.createObjectURL(file);
+    tlVideo.src = url;
+    tlFramesHost.innerHTML = '';
+    tlTrimOut.hidden = true;
+    tlWorkspace.hidden = false;
+
+    try {
+      const strip = await CF.extractFilmstrip(file, 10);
+      tlState = { file, url, duration: strip.duration, width: strip.width, height: strip.height, start: 0, end: strip.duration };
+      tlStrip.innerHTML = strip.thumbs.map(t => '<img src="' + t.dataUrl + '" alt="">').join('');
+      tlResBadge.hidden = false;
+      tlResBadge.textContent = strip.width + '×' + strip.height;
+      tlVideo.currentTime = 0;
+      updateTimelineUI();
+      setStatus('Timeline Ready', 'ok');
+      triggerHeight();
+    } catch (e) {
+      toast('Could not load video timeline');
+      setStatus('Ready', '');
+    }
+  }
+
+  tlFileInput.addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (f) loadIntoTimeline(f);
+  });
+
+  // Touch drag for Start Handle, End Handle, and Playhead Scrubbing
+  let tlDragMode = null;
+  function applyTimelinePointer(clientX) {
+    if (!tlState) return;
+    const rc = tlBar.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - rc.left) / rc.width));
+    const t = ratio * tlState.duration;
+    if (tlDragMode === 'L') {
+      tlState.start = Math.max(0, Math.min(tlState.end - 0.3, t));
+      tlVideo.currentTime = tlState.start;
+    } else if (tlDragMode === 'R') {
+      tlState.end = Math.min(tlState.duration, Math.max(tlState.start + 0.3, t));
+      tlVideo.currentTime = tlState.end;
+    } else {
+      tlVideo.currentTime = Math.max(tlState.start, Math.min(tlState.end, t));
+    }
+    updateTimelineUI();
+  }
+  tlHandleL.addEventListener('pointerdown', e => { e.stopPropagation(); tlDragMode = 'L'; tlHandleL.setPointerCapture(e.pointerId); tlVideo.pause(); applyTimelinePointer(e.clientX); });
+  tlHandleR.addEventListener('pointerdown', e => { e.stopPropagation(); tlDragMode = 'R'; tlHandleR.setPointerCapture(e.pointerId); tlVideo.pause(); applyTimelinePointer(e.clientX); });
+  tlBar.addEventListener('pointerdown', e => { tlDragMode = 'S'; tlBar.setPointerCapture(e.pointerId); tlVideo.pause(); applyTimelinePointer(e.clientX); });
+  [tlHandleL, tlHandleR, tlBar].forEach(el => {
+    el.addEventListener('pointermove', e => { if (tlDragMode) applyTimelinePointer(e.clientX); });
+    el.addEventListener('pointerup', () => { tlDragMode = null; });
+    el.addEventListener('pointercancel', () => { tlDragMode = null; });
+  });
+
+  tlVideo.addEventListener('timeupdate', () => {
+    if (!tlState) return;
+    if (!tlVideo.paused && tlVideo.currentTime >= tlState.end) {
+      tlVideo.currentTime = tlState.start;
+    }
+    updateTimelineUI();
+  });
+  tlVideo.addEventListener('play', () => { tlPlayBtn.textContent = '⏸ Pause'; });
+  tlVideo.addEventListener('pause', () => { tlPlayBtn.textContent = '▶ Play Loop'; });
+
+  tlPlayBtn.onclick = () => {
+    if (!tlState) return;
+    if (tlVideo.paused) {
+      if (tlVideo.currentTime < tlState.start || tlVideo.currentTime >= tlState.end - 0.05) tlVideo.currentTime = tlState.start;
+      tlVideo.play().catch(() => {});
+    } else tlVideo.pause();
+  };
+  document.getElementById('tlBack1s').onclick = () => { if (!tlState) return; tlVideo.pause(); tlVideo.currentTime = Math.max(0, tlVideo.currentTime - 1); updateTimelineUI(); };
+  document.getElementById('tlFwd1s').onclick = () => { if (!tlState) return; tlVideo.pause(); tlVideo.currentTime = Math.min(tlState.duration, tlVideo.currentTime + 1); updateTimelineUI(); };
+  document.getElementById('tlBack1f').onclick = () => { if (!tlState) return; tlVideo.pause(); tlVideo.currentTime = Math.max(0, tlVideo.currentTime - 1 / 30); updateTimelineUI(); };
+  document.getElementById('tlFwd1f').onclick = () => { if (!tlState) return; tlVideo.pause(); tlVideo.currentTime = Math.min(tlState.duration, tlVideo.currentTime + 1 / 30); updateTimelineUI(); };
+
+  async function grabFrameAtCurrent(labelTime) {
+    if (!tlState) return;
+    const w = tlVideo.videoWidth || tlState.width;
+    const h = tlVideo.videoHeight || tlState.height;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(tlVideo, 0, 0, w, h);
+
+    let cleanedTag = '';
+    if (document.getElementById('tlCleanFrame').checked && window.SWCore) {
+      try {
+        const img = ctx.getImageData(0, 0, w, h);
+        const r = window.SWCore.removeStarPixels(img.data, w, h, null, true, { preset: 'gemini', regionLock: 'auto' });
+        if (r && r.ok) { ctx.putImageData(img, 0, 0); cleanedTag = '✦'; }
+      } catch (e) {}
+    }
+
+    const fmt = document.getElementById('tlFrameFmt').value || 'png';
+    const mime = fmt === 'jpeg' ? 'image/jpeg' : 'image/png';
+    const ext = fmt === 'jpeg' ? 'jpg' : 'png';
+    const blob = await new Promise(r => c.toBlob(r, mime, 0.95));
+    const url = URL.createObjectURL(blob);
+    const fname = tlState.file.name.replace(/\.[^.]+$/, '') + '_4K_' + CF.fmtTime(labelTime).replace(/[:.]/g, '-') + '.' + ext;
+
+    const tile = document.createElement('div');
+    tile.className = 'cf-frame-tile';
+    tile.innerHTML =
+      '<img src="' + url + '" alt="">' +
+      '<div class="cf-frame-bar"><span>' + cleanedTag + ' ' + CF.fmtTime(labelTime) + '</span><button type="button">Save</button></div>';
+    tile.querySelector('button').onclick = async () => {
+      await saveFile(blob, fname, 'pictures');
+      post({ type: 'sw-history-add', engine: 'video', kind: 'image', name: fname, blob, thumb: c.toDataURL('image/jpeg', 0.6), size: blob.size });
+      toast('📸 4K Frame saved: ' + fname);
+    };
+    tlFramesHost.prepend(tile);
+    triggerHeight();
+    return { blob, fname };
+  }
+
+  document.getElementById('tlGrabBtn').onclick = async () => {
+    if (!tlState) return;
+    tlVideo.pause();
+    const res = await grabFrameAtCurrent(tlVideo.currentTime);
+    if (res) toast('📸 Captured ' + tlState.width + '×' + tlState.height + ' frame!');
+  };
+
+  document.getElementById('tlBurstBtn').onclick = async () => {
+    if (!tlState) return;
+    tlVideo.pause();
+    setStatus('Grabbing 6 HD frames...', 'warn');
+    const span = Math.max(0.2, tlState.end - tlState.start);
+    for (let i = 0; i < 6; i++) {
+      const t = tlState.start + (span * i) / 5;
+      await CF.seekVideo(tlVideo, t);
+      await grabFrameAtCurrent(t);
+    }
+    setStatus('6 Frames Ready', 'ok');
+    toast('⚡ 6 HD Frames captured!');
+  };
+
+  document.getElementById('tlExportTrimBtn').onclick = async () => {
+    if (!tlState) return;
+    const MB = await getMB();
+    if (!MB) { toast('Mediabunny engine not ready'); return; }
+    const btn = document.getElementById('tlExportTrimBtn');
+    const pWrap = document.getElementById('tlProgressWrap');
+    const pFill = document.getElementById('tlPFill');
+    const pText = document.getElementById('tlPText');
+    btn.disabled = true;
+    pWrap.hidden = false;
+    tlTrimOut.hidden = true;
+    post({ type: 'sw-keep-awake', engine: 'video', on: true });
+    setStatus('Trimming MP4...', 'warn');
+    try {
+      const res = await CF.transcodeRangeMB({
+        file: tlState.file, MB, startSec: tlState.start, endSec: tlState.end,
+        cleanStar: false,
+        onProgress: (p, fr) => {
+          pFill.style.width = Math.round(p * 100) + '%';
+          pText.textContent = 'Trimming: ' + Math.round(p * 100) + '% (' + fr + ' frames)';
+        }
+      });
+      const outName = tlState.file.name.replace(/\.[^.]+$/, '') + '-SW-Trim.mp4';
+      const url = URL.createObjectURL(res.blob);
+      tlTrimOut.hidden = false;
+      tlTrimOut.innerHTML =
+        '<video controls playsinline src="' + url + '"></video>' +
+        '<div class="cf-row" style="margin:0"><span style="font-size:.8rem;font-weight:750">✓ Trimmed (' + CF.fmtMB(res.blob.size) + ')</span>' +
+        '<button type="button" class="btn primary sm" id="tlSaveTrim">💾 Save to Gallery</button></div>';
+      document.getElementById('tlSaveTrim').onclick = async () => {
+        await saveFile(res.blob, outName, 'movies');
+        await addVideoToHistory(res.blob, outName);
+        toast('Saved: ' + outName);
+      };
+      setStatus('Trim Done', 'ok');
+      triggerHeight();
+    } catch (e) {
+      toast('Trim failed: ' + (e.message || e));
+      setStatus('Ready', '');
+    } finally {
+      btn.disabled = false;
+      post({ type: 'sw-keep-awake', engine: 'video', on: false });
+    }
+  };
+
+  // =========================================================================
+  // 2. MULTI-CLIP STITCHER + MP3 AUDIO CONTROLLER
+  // =========================================================================
+  let stClips = [];
+  let stMp3 = null;
+  let stAbort = null;
+  const stClipList = document.getElementById('stClipList');
+  const stControls = document.getElementById('stControls');
+  const stCountBadge = document.getElementById('stCountBadge');
+  const stTotalDur = document.getElementById('stTotalDur');
+  const stOutBox = document.getElementById('stOutBox');
+
+  function renderClipList() {
+    stCountBadge.textContent = stClips.length + ' clip' + (stClips.length === 1 ? '' : 's');
+    stControls.hidden = stClips.length === 0;
+    const total = stClips.reduce((a, c) => a + Math.max(0.2, (c.trimEnd || c.duration) - (c.trimStart || 0)), 0);
+    stTotalDur.textContent = 'Total: ' + CF.fmtTime(total);
+    stClipList.innerHTML = '';
+    stClips.forEach((c, idx) => {
+      const div = document.createElement('div');
+      div.className = 'cf-clip-item';
+      div.innerHTML =
+        '<img class="cf-clip-thumb" src="' + c.thumb + '" alt="">' +
+        '<div class="cf-clip-meta">' +
+          '<div class="cf-clip-name">' + (idx + 1) + '. ' + c.name + '</div>' +
+          '<div class="cf-clip-sub">' + c.width + '×' + c.height + ' · ' + CF.fmtTime(c.duration) + ' · ' + CF.fmtMB(c.file.size) + '</div>' +
+        '</div>' +
+        '<div class="cf-clip-btns">' +
+          '<button type="button" data-act="up" title="Move Up">▲</button>' +
+          '<button type="button" data-act="dn" title="Move Down">▼</button>' +
+          '<button type="button" data-act="rm" title="Remove" style="color:var(--danger)">✕</button>' +
+        '</div>';
+      div.querySelector('[data-act="up"]').onclick = () => {
+        if (idx > 0) { const t = stClips[idx - 1]; stClips[idx - 1] = stClips[idx]; stClips[idx] = t; renderClipList(); }
+      };
+      div.querySelector('[data-act="dn"]').onclick = () => {
+        if (idx < stClips.length - 1) { const t = stClips[idx + 1]; stClips[idx + 1] = stClips[idx]; stClips[idx] = t; renderClipList(); }
+      };
+      div.querySelector('[data-act="rm"]').onclick = () => { stClips.splice(idx, 1); renderClipList(); };
+      stClipList.appendChild(div);
+    });
+    triggerHeight();
+  }
+
+  document.getElementById('stClipInput').addEventListener('change', async e => {
+    const files = Array.from(e.target.files || []).slice(0, Math.max(0, 20 - stClips.length));
+    e.target.value = '';
+    if (!files.length) return;
+    setStatus('Loading clips...', 'warn');
+    for (const f of files) {
+      try {
+        const meta = await CF.loadVideoMeta(f);
+        await CF.seekVideo(meta.video, Math.min(0.2, meta.duration * 0.1));
+        const tc = document.createElement('canvas');
+        tc.width = 124; tc.height = 92;
+        tc.getContext('2d').drawImage(meta.video, 0, 0, 124, 92);
+        const thumb = tc.toDataURL('image/jpeg', 0.65);
+        URL.revokeObjectURL(meta.url);
+        stClips.push({ file: f, name: f.name, duration: meta.duration, width: meta.width, height: meta.height, trimStart: 0, trimEnd: meta.duration, thumb });
+      } catch (err) {}
+    }
+    renderClipList();
+    setStatus('Stitcher Ready', 'ok');
+  });
+
+  document.getElementById('stMp3Input').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    stMp3 = f;
+    document.getElementById('stMp3Info').textContent = '🎵 ' + f.name + ' (' + CF.fmtMB(f.size) + ') · Live Audio Mixer Active';
+    document.getElementById('stAudioControls').hidden = false;
+    triggerHeight();
+  });
+  document.getElementById('stMp3Vol').addEventListener('input', e => { document.getElementById('stMp3VolTxt').textContent = e.target.value + '%'; });
+  document.getElementById('stClipVol').addEventListener('input', e => { document.getElementById('stClipVolTxt').textContent = e.target.value + '%'; });
+
+  document.getElementById('stClearBtn').onclick = () => {
+    stClips = []; stMp3 = null;
+    document.getElementById('stMp3Info').textContent = 'No audio selected (uses Fast Offline MP4 Engine)';
+    document.getElementById('stAudioControls').hidden = true;
+    stOutBox.hidden = true;
+    renderClipList();
+  };
+
+  document.getElementById('stCancelBtn').onclick = () => { if (stAbort) stAbort.abort(); };
+
+  document.getElementById('stRenderBtn').onclick = async () => {
+    if (!stClips.length) return;
+    const renderBtn = document.getElementById('stRenderBtn');
+    const cancelBtn = document.getElementById('stCancelBtn');
+    const pWrap = document.getElementById('stProgressWrap');
+    const pFill = document.getElementById('stPFill');
+    const pText = document.getElementById('stPText');
+    const prevBox = document.getElementById('stPreviewBox');
+    const prevCanvas = document.getElementById('stPreviewCanvas');
+    const liveBadge = document.getElementById('stLiveBadge');
+
+    stAbort = new AbortController();
+    renderBtn.disabled = true;
+    cancelBtn.hidden = false;
+    pWrap.hidden = false;
+    prevBox.hidden = false;
+    stOutBox.hidden = true;
+    post({ type: 'sw-keep-awake', engine: 'video', on: true });
+    setStatus('Stitching...', 'warn');
+    triggerHeight();
+
+    try {
+      const transition = document.getElementById('stTransition').value;
+      const aspect = document.getElementById('stAspect').value;
+      const cleanStar = document.getElementById('stCleanStar').checked;
+      const mp3Offset = Number(document.getElementById('stMp3Offset').value) || 0;
+      const mp3Volume = (Number(document.getElementById('stMp3Vol').value) || 85) / 100;
+      const clipVolume = (Number(document.getElementById('stClipVol').value) || 25) / 100;
+      const fadeOutSec = Number(document.getElementById('stFadeOut').value) || 2;
+      const transDur = transition === 'fadeblack' ? 0.6 : 0.5;
+
+      let res = null;
+      const MB = await getMB();
+      const useFastMP4 = !stMp3 && !!MB;
+
+      const onProg = (p, ci, tot, sec) => {
+        const pct = Math.round(p * 100);
+        pFill.style.width = pct + '%';
+        liveBadge.textContent = 'Clip ' + ci + '/' + tot + ' · ' + pct + '%';
+        pText.textContent = (useFastMP4 ? '⚡ Fast Offline MP4: ' : '🎵 Mixing Video + MP3: ') + pct + '% (' + sec.toFixed(1) + 's)';
+      };
+
+      if (useFastMP4) {
+        try {
+          res = await CF.stitchClipsFastMP4({
+            clips: stClips, MB, aspect, fitMode: 'cover', transition, transDur, cleanStar,
+            previewCanvas: prevCanvas, onProgress: onProg, abortSignal: stAbort.signal
+          });
+        } catch (err) {
+          if (stAbort.signal.aborted) throw err;
+          // Graceful fallback to Live Canvas Recorder
+          res = await CF.stitchClipsLive({
+            clips: stClips, aspect, fitMode: 'cover', transition, transDur, cleanStar,
+            mp3File: null, mp3Offset: 0, mp3Volume: 0, clipVolume: 0.8, fadeOutSec: 0,
+            previewCanvas: prevCanvas, onProgress: onProg, abortSignal: stAbort.signal
+          });
+        }
+      } else {
+        res = await CF.stitchClipsLive({
+          clips: stClips, aspect, fitMode: 'cover', transition, transDur, cleanStar,
+          mp3File: stMp3, mp3Offset, mp3Volume, clipVolume, fadeOutSec,
+          previewCanvas: prevCanvas, onProgress: onProg, abortSignal: stAbort.signal
+        });
+      }
+
+      const outName = 'SW-CinemaForge-' + stClips.length + 'Clips.' + res.ext;
+      const url = URL.createObjectURL(res.blob);
+      stOutBox.hidden = false;
+      stOutBox.innerHTML =
+        '<video controls playsinline src="' + url + '"></video>' +
+        '<div class="cf-row" style="margin:0"><span style="font-size:.8rem;font-weight:750">🎬 ' + res.width + '×' + res.height + ' · ' + CF.fmtMB(res.blob.size) + '</span>' +
+        '<button type="button" class="btn primary sm" id="stSaveOut">💾 Save to Gallery</button></div>';
+      document.getElementById('stSaveOut').onclick = async () => {
+        await saveFile(res.blob, outName, 'movies');
+        await addVideoToHistory(res.blob, outName);
+        toast('🎬 Saved: ' + outName);
+      };
+      setStatus('Stitch Done!', 'ok');
+      toast('🎬 Cinema Stitch complete!');
+    } catch (err) {
+      if (String(err.message || err).includes('Cancelled')) toast('Stitch cancelled');
+      else toast('Stitch failed: ' + (err.message || err));
+      setStatus('Ready', '');
+    } finally {
+      renderBtn.disabled = false;
+      cancelBtn.hidden = true;
+      prevBox.hidden = true;
+      post({ type: 'sw-keep-awake', engine: 'video', on: false });
+      triggerHeight();
+    }
+  };
+
+  // =========================================================================
+  // 3. SMART SIZE COMPRESSOR CONTROLLER
+  // =========================================================================
+  let cpState = null;
+  let cpPreset = 'whatsapp';
+  let cpAbort = null;
+  const cpWorkspace = document.getElementById('cpWorkspace');
+  const cpOrigBadge = document.getElementById('cpOrigBadge');
+  const cpOutBox = document.getElementById('cpOutBox');
+
+  function calcCompressParams() {
+    if (!cpState) return { maxDim: 720, bitrate: 1800000, estBytes: 0 };
+    const dur = Math.max(1, cpState.duration);
+    let maxDim = 720;
+    let bitrate = 2000000;
+    if (cpPreset === 'whatsapp') {
+      maxDim = 720;
+      const targetBits = 13.5 * 8 * 1024 * 1024;
+      bitrate = Math.max(600000, Math.min(2800000, Math.floor(targetBits / dur) - 128000));
+    } else if (cpPreset === 'reels') {
+      maxDim = 1080;
+      bitrate = 4500000;
+    } else if (cpPreset === 'lite') {
+      maxDim = 480;
+      bitrate = 900000;
+    } else {
+      maxDim = Number(document.getElementById('cpMaxRes').value) || 720;
+      const tMB = Math.max(1, Number(document.getElementById('cpTargetMB').value) || 10);
+      bitrate = Math.max(400000, Math.min(18000000, Math.floor((tMB * 8 * 1024 * 1024) / dur) - 128000));
+    }
+    const estBytes = Math.round(((bitrate + 128000) / 8) * dur);
+    return { maxDim, bitrate, estBytes };
+  }
+
+  function updateCompressEstimate() {
+    if (!cpState) return;
+    const p = calcCompressParams();
+    const orig = cpState.file.size;
+    const savedPct = Math.max(0, Math.round((1 - p.estBytes / Math.max(1, orig)) * 100));
+    document.getElementById('cpEstText').textContent =
+      'Original: ' + CF.fmtMB(orig) + ' → Est: ~' + CF.fmtMB(Math.min(orig, p.estBytes));
+    document.getElementById('cpSavePct').textContent = '-' + savedPct + '%';
+  }
+
+  document.getElementById('cpPresets').addEventListener('click', e => {
+    const b = e.target.closest('.cf-preset-btn[data-cp]');
+    if (!b) return;
+    cpPreset = b.dataset.cp;
+    Array.from(document.querySelectorAll('.cf-preset-btn')).forEach(x => x.classList.toggle('active', x === b));
+    document.getElementById('cpCustomRow').hidden = (cpPreset !== 'custom');
+    updateCompressEstimate();
+    triggerHeight();
+  });
+  document.getElementById('cpTargetMB').addEventListener('input', updateCompressEstimate);
+  document.getElementById('cpMaxRes').addEventListener('change', updateCompressEstimate);
+
+  document.getElementById('cpFileInput').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      const meta = await CF.loadVideoMeta(f);
+      URL.revokeObjectURL(meta.url);
+      cpState = { file: f, duration: meta.duration, width: meta.width, height: meta.height };
+      cpOrigBadge.hidden = false;
+      cpOrigBadge.textContent = meta.width + '×' + meta.height + ' · ' + CF.fmtMB(f.size);
+      cpWorkspace.hidden = false;
+      cpOutBox.hidden = true;
+      updateCompressEstimate();
+      triggerHeight();
+    } catch (err) {
+      toast('Could not read video file');
+    }
+  });
+
+  document.getElementById('cpCancelBtn').onclick = () => { if (cpAbort) cpAbort.abort(); };
+
+  document.getElementById('cpRunBtn').onclick = async () => {
+    if (!cpState) return;
+    const MB = await getMB();
+    if (!MB) { toast('Mediabunny encoder not ready'); return; }
+    const runBtn = document.getElementById('cpRunBtn');
+    const cancelBtn = document.getElementById('cpCancelBtn');
+    const pWrap = document.getElementById('cpProgressWrap');
+    const pFill = document.getElementById('cpPFill');
+    const pText = document.getElementById('cpPText');
+
+    cpAbort = new AbortController();
+    runBtn.disabled = true;
+    cancelBtn.hidden = false;
+    pWrap.hidden = false;
+    cpOutBox.hidden = true;
+    post({ type: 'sw-keep-awake', engine: 'video', on: true });
+    setStatus('Compressing...', 'warn');
+    triggerHeight();
+
+    try {
+      const params = calcCompressParams();
+      const maxW = cpState.width >= cpState.height ? Math.round(params.maxDim * 16 / 9) : params.maxDim;
+      const maxH = cpState.width >= cpState.height ? params.maxDim : Math.round(params.maxDim * 16 / 9);
+      const res = await CF.transcodeRangeMB({
+        file: cpState.file, MB, startSec: 0, endSec: cpState.duration,
+        maxW, maxH, bitrate: params.bitrate, fpsLimit: 30, cleanStar: false,
+        onProgress: (p, fr) => {
+          pFill.style.width = Math.round(p * 100) + '%';
+          pText.textContent = 'Compressing: ' + Math.round(p * 100) + '% (' + fr + ' frames)';
+        },
+        abortSignal: cpAbort.signal
+      });
+      const outName = cpState.file.name.replace(/\.[^.]+$/, '') + '-SW-Lite.mp4';
+      const saved = Math.max(0, Math.round((1 - res.blob.size / Math.max(1, cpState.file.size)) * 100));
+      const url = URL.createObjectURL(res.blob);
+      cpOutBox.hidden = false;
+      cpOutBox.innerHTML =
+        '<video controls playsinline src="' + url + '"></video>' +
+        '<div class="cf-row" style="margin:0"><span style="font-size:.8rem;font-weight:800;color:var(--ok)">✓ ' +
+        CF.fmtMB(cpState.file.size) + ' → ' + CF.fmtMB(res.blob.size) + ' (-' + saved + '%)</span>' +
+        '<button type="button" class="btn primary sm" id="cpSaveOut">💾 Save to Gallery</button></div>';
+      document.getElementById('cpSaveOut').onclick = async () => {
+        await saveFile(res.blob, outName, 'movies');
+        await addVideoToHistory(res.blob, outName);
+        toast('🗜️ Saved: ' + outName);
+      };
+      setStatus('Saved -' + saved + '%', 'ok');
+    } catch (err) {
+      if (String(err.message || err).includes('Cancelled')) toast('Compression cancelled');
+      else toast('Compression failed: ' + (err.message || err));
+      setStatus('Ready', '');
+    } finally {
+      runBtn.disabled = false;
+      cancelBtn.hidden = true;
+      post({ type: 'sw-keep-awake', engine: 'video', on: false });
+      triggerHeight();
+    }
+  };
+
+  // Expose quick handoff helper so cleaned videos can jump straight into Cinema Forge!
+  window.SWCinemaOpen = {
+    timeline: (file) => { switchMode('timeline'); loadIntoTimeline(file); },
+    stitcher: (file) => {
+      switchMode('stitcher');
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      const inp = document.getElementById('stClipInput');
+      inp.files = dt.files;
+      inp.dispatchEvent(new Event('change'));
+    }
+  };
+})();
+</script>
+<!-- SW_V35_CINEMA_FORGE_JS_END -->
 </body>
 </html>

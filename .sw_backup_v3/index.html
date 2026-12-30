@@ -1,0 +1,1493 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SW StarRemover — Ultimate All-in-One</title>
+<meta name="theme-color" content="#0a0b10">
+<style>
+:root{
+  --bg:#0a0b10; --glow1:rgba(124,92,255,.22); --glow2:rgba(55,184,255,.15);
+  --surface:rgba(255,255,255,.045); --surface2:rgba(255,255,255,.08); --surface3:rgba(255,255,255,.13);
+  --border:rgba(255,255,255,.09); --border2:rgba(255,255,255,.18);
+  --text:#eef1f7; --text2:#b9c2d4; --muted:#8b95ab;
+  --accent:#7c5cff; --accent2:#37b8ff; --gold:#ffc457; --ok:#4ade80; --warn:#ffb020; --danger:#ff6b6b;
+  --radius:22px; --radius-sm:14px; --shadow:0 24px 70px rgba(0,0,0,.55); --shadow-sm:0 8px 24px rgba(0,0,0,.3);
+  --ease:cubic-bezier(.4,0,.2,1); color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f5f7fc; --glow1:rgba(124,92,255,.16); --glow2:rgba(55,184,255,.14);
+  --surface:rgba(255,255,255,.82); --surface2:rgba(12,20,40,.04); --surface3:rgba(12,20,40,.08);
+  --border:rgba(12,20,40,.1); --border2:rgba(12,20,40,.22);
+  --text:#0d1220; --text2:#354059; --muted:#5f6a80;
+  --accent:#5b3df5; --accent2:#0ea5e9; --gold:#d99b12; --ok:#16a34a; --warn:#c2740a; --danger:#dc2626;
+  --shadow:0 24px 60px rgba(20,30,60,.14); --shadow-sm:0 6px 18px rgba(20,30,60,.09); color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;min-height:100svh;
+  background:
+    radial-gradient(1000px 700px at 82% -10%, var(--glow1), transparent 60%),
+    radial-gradient(850px 650px at 8% 110%, var(--glow2), transparent 58%), var(--bg);
+  background-attachment:fixed; color:var(--text);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;
+  font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:940px;margin:0 auto;padding:0 16px 80px}
+
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 16px;margin:0 -16px 4px;background:color-mix(in srgb,var(--bg) 84%,transparent);
+  backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border-bottom:1px solid var(--border);}
+.brand{display:flex;align-items:center;gap:10px;font-weight:850;letter-spacing:-.02em;font-size:1rem;min-width:0}
+.brand .logo{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;
+  background:linear-gradient(140deg,var(--accent),var(--accent2));box-shadow:0 8px 22px -8px var(--accent);flex:none}
+.brand .logo svg{width:19px;height:19px;fill:#fff}
+.brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font-weight:500;font-size:.68rem;color:var(--muted);line-height:1.1}
+.top-actions{display:flex;align-items:center;gap:6px;flex:none}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--surface);
+  display:grid;place-items:center;cursor:pointer;transition:all .2s var(--ease);}
+.icon-btn:hover{background:var(--surface2);border-color:var(--border2)}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn svg{width:19px;height:19px;fill:none;stroke:var(--text2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lang-btn{min-width:44px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--surface);
+  font-weight:800;font-size:.78rem;cursor:pointer;color:var(--text2);}
+.lang-btn:hover{background:var(--surface2)}
+:root[data-theme="dark"] .icon-sun{display:block}
+:root[data-theme="dark"] .icon-moon{display:none}
+:root[data-theme="light"] .icon-sun{display:none}
+:root[data-theme="light"] .icon-moon{display:block}
+
+.hero{padding:20px 0 16px;text-align:center}
+.hero h1{font-size:clamp(1.9rem,6.8vw,3rem);line-height:1.05;font-weight:850;letter-spacing:-.035em;margin:0 0 10px}
+.hero h1 .grad{background:linear-gradient(100deg,var(--accent),var(--accent2) 55%,var(--gold));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1 .spark{display:inline-block;width:.58em;height:.58em;vertical-align:.06em;margin-left:.05em;animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero p{color:var(--muted);margin:0 auto;max-width:40em;font-size:.95rem}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:650;padding:6px 12px;border-radius:999px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text2)}
+.chip svg{width:12px;height:12px;fill:none;stroke:var(--ok);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+
+.tabs-wrap{display:flex;justify-content:center;margin:0 0 18px;overflow-x:auto;padding-bottom:4px}
+.tabs{display:flex;gap:4px;padding:5px;background:var(--surface);border:1px solid var(--border);border-radius:999px}
+.tab{border:0;background:transparent;cursor:pointer;padding:9px 18px;border-radius:999px;font-weight:700;font-size:.88rem;
+  color:var(--muted);transition:all .22s var(--ease);display:flex;align-items:center;gap:6px;white-space:nowrap;position:relative}
+.tab svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-selected="true"]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 8px 24px -8px var(--accent)}
+.tab:hover:not([aria-selected="true"]){color:var(--text)}
+.tab .badge-count{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;border-radius:999px;background:var(--gold);color:#111;
+  font-size:.65rem;font-weight:800;display:grid;place-items:center;padding:0 4px}
+
+.panel{position:relative}
+.engine-frame{width:100%;border:0;display:block;background:transparent;min-height:220px}
+
+/* Settings */
+.settings-grid{display:flex;flex-direction:column;gap:14px}
+.set-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-sm)}
+.set-title{font-weight:800;font-size:.95rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.set-title svg{width:17px;height:17px;fill:none;stroke:var(--accent);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);font-size:.9rem}
+.row:last-child{border-bottom:0}
+.row label{color:var(--text2)}
+.row .hint{color:var(--muted);font-size:.78rem;margin-top:2px}
+select,input[type=number],input[type=text]{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;color:var(--text);font-size:.86rem;min-width:120px}
+select:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px}
+input[type=range]{accent-color:var(--accent);width:120px}
+.switch{position:relative;width:46px;height:26px;flex:none}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.switch i{position:absolute;inset:0;border-radius:999px;background:var(--surface3);border:1px solid var(--border);transition:.2s}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked + i{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent}
+.switch input:checked + i::after{transform:translateX(20px)}
+.file-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 14px;border-radius:12px;border:1px solid var(--border);
+  background:var(--surface2);font-weight:700;font-size:.84rem;cursor:pointer}
+.file-btn:hover{background:var(--surface3)}
+.mask-status{font-size:.8rem;color:var(--ok);margin-top:6px}
+.about-list{margin:0;padding-left:18px;color:var(--text2);font-size:.86rem;line-height:1.8}
+.version-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:.75rem;font-weight:800}
+
+/* History */
+.history-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.history-empty{padding:40px 18px;text-align:center;color:var(--muted);border:2px dashed var(--border);border-radius:var(--radius);background:var(--surface)}
+.history-list{display:flex;flex-direction:column;gap:12px}
+.h-item{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:12px;box-shadow:var(--shadow-sm)}
+.h-thumb{width:78px;height:78px;border-radius:12px;overflow:hidden;background:#000;flex:none;display:grid;place-items:center}
+.h-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.h-thumb .kind{font-size:.68rem;font-weight:800;color:#fff;background:rgba(0,0,0,.6);padding:2px 7px;border-radius:999px}
+.h-meta{flex:1;min-width:0}
+.h-name{font-weight:700;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h-sub{color:var(--muted);font-size:.78rem;margin-top:2px}
+.h-actions{display:flex;gap:6px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:9px 14px;border-radius:11px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--text);font-weight:700;font-size:.82rem;cursor:pointer;transition:all .18s var(--ease)}
+.btn:hover{background:var(--surface3);transform:translateY(-1px)}
+.btn.primary{border-color:transparent;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 22px -10px var(--accent)}
+.btn.sm{min-height:34px;padding:6px 10px;font-size:.76rem;border-radius:9px}
+.btn.danger{color:var(--danger);border-color:rgba(255,107,107,.3);background:rgba(255,107,107,.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.foot{margin-top:44px;padding-top:20px;border-top:1px solid var(--border);color:var(--muted);font-size:.82rem;line-height:1.7}
+.foot p{margin:0 0 6px}
+.foot strong{color:var(--text2)}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:rgba(15,18,28,.95);color:#fff;
+  border:1px solid var(--border2);padding:10px 18px;border-radius:999px;font-size:.86rem;font-weight:650;opacity:0;pointer-events:none;
+  transition:all .25s var(--ease);z-index:999;box-shadow:var(--shadow);max-width:88vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+dialog{border:1px solid var(--border);border-radius:var(--radius);padding:14px;background:var(--bg);color:var(--text);max-width:min(94vw,780px);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(6,8,16,.82);backdrop-filter:blur(4px)}
+dialog .d-media{max-width:100%;max-height:74svh;border-radius:12px;display:block;margin:0 auto}
+dialog p{margin:12px 4px 8px;font-size:.85rem;color:var(--muted);text-align:center}
+
+/* splash overlay */
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:linear-gradient(135deg,#7c5cff,#37b8ff);transition:opacity .55s var(--ease),visibility .55s}
+#splash.hide{opacity:0;visibility:hidden}
+#splash .s-inner{display:flex;flex-direction:column;align-items:center;gap:14px;color:#fff}
+#splash svg{width:78px;height:78px;fill:#fff;animation:pulse 1.2s ease-in-out infinite alternate}
+#splash b{font-size:1.5rem;letter-spacing:-.02em}
+#splash span{font-size:.82rem;opacity:.85}
+@keyframes pulse{from{transform:scale(.92)}to{transform:scale(1.06)}}
+
+@media (max-width:560px){
+  .hero{padding:14px 0 12px}
+  .tab{padding:8px 13px;font-size:.82rem}
+  .row{font-size:.85rem}
+  select,input[type=number]{min-width:100px}
+  .h-item{flex-wrap:wrap}
+  .h-actions{width:100%;justify-content:flex-end}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="s-inner">
+    <svg viewBox="0 0 24 24"><path d="M12 1C12.9 8 16 11.1 23 12 16 12.9 12.9 16 12 23 11.1 16 8 12.9 1 12 8 11.1 11.1 8 12 1Z"/></svg>
+    <b>SW StarRemover</b>
+    <span>v3.0 MAGIC CORE · Offline AI Studio</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1C12.9 8 16 11.1 23 12 16 12.9 12.9 16 12 23 11.1 16 8 12.9 1 12 8 11.1 11.1 8 12 1Z"/></svg></span>
+      <span>SW StarRemover<small id="brandSub">Gemini watermark cleaner</small></span>
+    </div>
+    <div class="top-actions">
+      <button class="lang-btn" id="langBtn" title="Language">EN</button>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">
+        <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24"><path d="M20.5 14.3A8.6 8.6 0 1 1 9.7 3.5a6.9 6.9 0 0 0 10.8 10.8Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1><span data-i18n="h1a">Remove the Gemini</span> <span class="grad" data-i18n="h1b">star</span><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.9 7.2 16.8 11.1 24 12 16.8 12.9 12.9 16.8 12 24 11.1 16.8 7.2 12.9 0 12 7.2 11.1 11.1 7.2 12 0Z" fill="var(--gold)"/></svg></h1>
+    <p data-i18n="heroSub">Clean the sparkle mark from your own Gemini & Nano-Banana images and videos. Everything runs on your device — no uploads, no accounts, no internet.</p>
+    <div class="chips">
+      <span class="chip"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="chip1">100% private</span></span>
+      <span class="chip"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="chip2">Images & video</span></span>
+      <span class="chip"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="chip3">Offline AI</span></span>
+      <span class="chip"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="chip4">Free forever</span></span>
+    </div>
+  </section>
+
+  <div class="tabs-wrap">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-image" aria-selected="true" data-tab="image">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m3.5 17 5-4.5 4 3.5 3-2.5 5 4"/></svg>
+        <span data-i18n="tabImages">Images</span>
+      </button>
+      <button class="tab" role="tab" id="tab-video" aria-selected="false" data-tab="video">
+        <svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="13" height="13" rx="2.5"/><path d="m16 10.5 5.5-3v9l-5.5-3z"/></svg>
+        <span data-i18n="tabVideos">Videos</span>
+      </button>
+      <button class="tab" role="tab" id="tab-history" aria-selected="false" data-tab="history">
+        <svg viewBox="0 0 24 24"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+        <span data-i18n="tabHistory">History</span>
+        <span class="badge-count" id="histCount" hidden>0</span>
+      </button>
+      <button class="tab" role="tab" id="tab-settings" aria-selected="false" data-tab="settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span data-i18n="tabSettings">Settings</span>
+      </button>
+    </div>
+  </div>
+
+  <section id="panel-image" class="panel" role="tabpanel">
+    <iframe id="frameImage" class="engine-frame" src="image.html" title="Image remover"></iframe>
+  </section>
+
+  <section id="panel-video" class="panel" role="tabpanel" hidden>
+    <iframe id="frameVideo" class="engine-frame" src="video.html" title="Video remover"></iframe>
+  </section>
+
+  <section id="panel-history" class="panel" role="tabpanel" hidden>
+    <div class="history-toolbar">
+      <span class="set-title" style="margin:0" data-i18n="historyTitle">Recent History</span>
+      <button class="btn danger sm" id="clearHistory" data-i18n="clearHistory">Clear all</button>
+    </div>
+    <div id="historyEmpty" class="history-empty" data-i18n="historyEmpty">No cleaned files yet. Your cleaned images & videos will appear here automatically.</div>
+    <div id="historyList" class="history-list"></div>
+  </section>
+
+  <section id="panel-settings" class="panel" role="tabpanel" hidden>
+    <div class="settings-grid">
+      <div class="set-card">
+        <h3 class="set-title"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span data-i18n="setSave">Save & Output</span></h3>
+        <div class="row"><div><label data-i18n="setFolder">Save folder</label><div class="hint" data-i18n="setFolderHint">Smart gallery folders for instant visibility</div></div>
+          <select id="setFolder">
+            <option value="downloads">Downloads</option>
+            <option value="pictures" selected>Pictures / SW StarRemover</option>
+            <option value="movies">Movies / SW StarRemover</option>
+          </select>
+        </div>
+        <div class="row"><div><label data-i18n="setImgFmt">Image format</label></div>
+          <select id="setImgFmt">
+            <option value="png">PNG (lossless)</option>
+            <option value="jpeg">JPG (quality)</option>
+            <option value="webp">WebP</option>
+            <option value="avif">AVIF</option>
+          </select>
+        </div>
+        <div class="row"><div><label data-i18n="setImgQ">Image quality</label></div>
+          <input type="range" id="setImgQ" min="50" max="100" value="95">
+        </div>
+        <div class="row"><div><label data-i18n="setVidFmt">Video format</label></div>
+          <select id="setVidFmt">
+            <option value="mp4">MP4 (H.264)</option>
+            <option value="webm">WebM (VP9)</option>
+            <option value="gif">GIF (max 15s, 480p)</option>
+          </select>
+        </div>
+        <div class="row"><div><label data-i18n="setVidRes">Video resolution</label></div>
+          <select id="setVidRes">
+            <option value="original">Original</option>
+            <option value="1080">1080p</option>
+            <option value="720">720p</option>
+            <option value="50">50% size</option>
+          </select>
+        </div>
+        <div class="row"><div><label data-i18n="setVidSpeed">Video speed</label><div class="hint" data-i18n="setVidSpeedHint">Fast/Turbo reduce output fps for quicker transcode</div></div>
+          <select id="setVidSpeed">
+            <option value="normal">Normal (30 fps)</option>
+            <option value="fast">Fast (15 fps)</option>
+            <option value="turbo">Turbo (10 fps)</option>
+          </select>
+        </div>
+        <div class="row"><div><label data-i18n="setTrim">Trim video (seconds)</label><div class="hint" data-i18n="setTrimHint">0 = start / 0 = full end</div></div>
+          <div style="display:flex;gap:6px">
+            <input type="number" id="setTrimStart" min="0" step="0.1" value="0" style="width:72px">
+            <input type="number" id="setTrimEnd" min="0" step="0.1" value="0" style="width:72px">
+          </div>
+        </div>
+      </div>
+
+      <div class="set-card">
+        <h3 class="set-title"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg><span data-i18n="setPreset">Watermark Preset</span></h3>
+        <div class="row"><div><label data-i18n="setPresetLabel">AI watermark style</label><div class="hint" data-i18n="setPresetHint">Gemini star is default. Others use offline bar templates.</div></div>
+          <select id="setPreset">
+            <option value="gemini">Gemini Star (default)</option>
+            <option value="chatgpt">ChatGPT / DALL·E</option>
+            <option value="midjourney">Midjourney</option>
+            <option value="bing">Bing / Copilot</option>
+            <option value="meta">Meta AI</option>
+            <option value="grok">Grok</option>
+            <option value="sora">Sora</option>
+            <option value="veo">Veo</option>
+            <option value="runway">Runway</option>
+            <option value="custom">Custom Mask</option>
+          </select>
+        </div>
+        <div class="row"><div><label data-i18n="setMask">Custom mask (PNG)</label><div class="hint" data-i18n="setMaskHint">Transparent PNG of the watermark logo</div></div>
+          <label class="file-btn"><input type="file" id="maskInput" accept="image/*" hidden><span data-i18n="setMaskBtn">Choose</span></label>
+        </div>
+        <div class="mask-status" id="maskStatus"></div>
+        <div class="row"><div><label data-i18n="setRegion">Video region lock</label><div class="hint" data-i18n="setRegionHint">Auto = detect anywhere; or lock to a corner</div></div>
+          <select id="setRegion">
+            <option value="auto">Auto detect</option>
+            <option value="BR">Bottom-Right</option>
+            <option value="BL">Bottom-Left</option>
+            <option value="TR">Top-Right</option>
+            <option value="TL">Top-Left</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="set-card">
+        <h3 class="set-title"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg><span data-i18n="setAI">Offline AI Engine</span></h3>
+        <div class="row"><div><label data-i18n="setInpaint">AI Inpainting level</label><div class="hint" data-i18n="setInpaintHint">Exemplar Patch-Match engine for non-Gemini fills</div></div>
+          <select id="setInpaint">
+            <option value="0">Off (fast diffusion)</option>
+            <option value="1">Fast</option>
+            <option value="2">Balanced</option>
+            <option value="3">Max quality</option>
+          </select>
+        </div>
+        <div class="row"><div><label data-i18n="setUpscale">AI Upscale</label><div class="hint" data-i18n="setUpscaleHint">Edge-directed resample + unsharp</div></div>
+          <select id="setUpscale">
+            <option value="1">1x (original)</option>
+            <option value="2">2x</option>
+            <option value="4">4x</option>
+          </select>
+        </div>
+        <div class="row"><div><label data-i18n="setMeta">Strip metadata (EXIF/GPS)</label><div class="hint" data-i18n="setMetaHint">Always on for re-encoded files</div></div>
+          <div class="switch"><input type="checkbox" id="setMeta" checked><i></i></div>
+        </div>
+        <div class="row"><div><label data-i18n="setAwake">Keep screen on while processing</label></div>
+          <div class="switch"><input type="checkbox" id="setAwake" checked><i></i></div>
+        </div>
+        <div class="row"><div><label data-i18n="setHist">Auto-save to history</label></div>
+          <div class="switch"><input type="checkbox" id="setHist" checked><i></i></div>
+        </div>
+      </div>
+
+      <div class="set-card">
+        <h3 class="set-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg><span data-i18n="setAbout">About & Changelog</span></h3>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="version-pill">v3.0 MAGIC CORE</span><span style="color:var(--muted);font-size:.8rem">Ultimate All-in-One</span></div>
+        <ul class="about-list">
+          <li><b>v3.0 Phase 1 Magic Core:</b> Live Before/After Slider, Full-Screen Magic Brush Eraser + 400% Loupe, 4-Corner Multi-Detect & 50-File Turbo Batch Queue</li>
+          <li>Tier 1: Share Sheet, Gallery folders, WakeLock, Video Compare, Multi-Presets, Custom Mask</li>
+          <li>Tier 2: Web Worker + OffscreenCanvas, Queue, Region Lock, Speed, Formats, EXIF scrub</li>
+          <li>Tier 3: Tamil/English UI, History (IndexedDB), Zoom Loupe, Splash, Shortcuts</li>
+          <li>Tier 4: Offline Exemplar AI Inpainting, AI Upscale, Custom Mask Builder</li>
+        </ul>
+        <p style="margin:10px 0 0;color:var(--muted);font-size:.8rem">Use on your own AI content. SynthID is not touched. Built offline for Termux + GitHub Actions.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p><strong data-i18n="footOut">Output</strong> — <span data-i18n="footOutTxt">Images are saved lossless PNG or chosen format at original resolution; videos use Mediabunny WebCodecs and preserve audio when possible. SynthID is not touched.</span></p>
+    <p><strong data-i18n="footEth">Ethics</strong> — <span data-i18n="footEthTxt">Use this on pictures/videos you made yourself. If AI made it, say so when you post.</span></p>
+    <p>SW StarRemover · Ultimate All-in-One Offline Studio · Termux + GitHub Actions</p>
+  </footer>
+</div>
+
+<div id="toast"></div>
+<dialog id="viewer">
+  <div id="viewerBody"></div>
+  <p data-i18n="viewerHint">Press and hold (or right-click) to save.</p>
+  <div style="display:flex;justify-content:center;margin-top:8px">
+    <button class="btn sm" id="closeView" data-i18n="close">Close</button>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const $$=s=>Array.from(document.querySelectorAll(s));
+  const root=document.documentElement;
+  const frameImage=$('#frameImage');
+  const frameVideo=$('#frameVideo');
+  const toastEl=$('#toast');
+
+  const I18N={
+    en:{
+      h1a:"Remove the Gemini", h1b:"star",
+      heroSub:"Clean the sparkle mark from your own Gemini & Nano-Banana images and videos. Everything runs on your device — no uploads, no accounts, no internet.",
+      chip1:"100% private", chip2:"Images & video", chip3:"Offline AI", chip4:"Free forever",
+      tabImages:"Images", tabVideos:"Videos", tabHistory:"History", tabSettings:"Settings",
+      historyTitle:"Recent History", clearHistory:"Clear all",
+      historyEmpty:"No cleaned files yet. Your cleaned images & videos will appear here automatically.",
+      setSave:"Save & Output", setFolder:"Save folder", setFolderHint:"Smart gallery folders for instant visibility",
+      setImgFmt:"Image format", setImgQ:"Image quality",
+      setVidFmt:"Video format", setVidRes:"Video resolution", setVidSpeed:"Video speed",
+      setVidSpeedHint:"Fast/Turbo reduce output fps for quicker transcode",
+      setTrim:"Trim video (seconds)", setTrimHint:"0 = start / 0 = full end",
+      setPreset:"Watermark Preset", setPresetLabel:"AI watermark style",
+      setPresetHint:"Gemini star is default. Others use offline bar templates.",
+      setMask:"Custom mask (PNG)", setMaskHint:"Transparent PNG of the watermark logo", setMaskBtn:"Choose",
+      setRegion:"Video region lock", setRegionHint:"Auto = detect anywhere; or lock to a corner",
+      setAI:"Offline AI Engine", setInpaint:"AI Inpainting level", setInpaintHint:"Exemplar Patch-Match engine for non-Gemini fills",
+      setUpscale:"AI Upscale", setUpscaleHint:"Edge-directed resample + unsharp",
+      setMeta:"Strip metadata (EXIF/GPS)", setMetaHint:"Always on for re-encoded files",
+      setAwake:"Keep screen on while processing", setHist:"Auto-save to history",
+      setAbout:"About & Changelog",
+      footOut:"Output", footOutTxt:"Images are saved lossless PNG or chosen format at original resolution; videos use Mediabunny WebCodecs and preserve audio when possible. SynthID is not touched.",
+      footEth:"Ethics", footEthTxt:"Use this on pictures/videos you made yourself. If AI made it, say so when you post.",
+      viewerHint:"Press and hold (or right-click) to save.", close:"Close",
+      brandSub:"Gemini watermark cleaner",
+      saved:"Saved", historyAdded:"Added to history"
+    },
+    ta:{
+      h1a:"ஜெமினி", h1b:"நட்சத்திரத்தை நீக்கு",
+      heroSub:"உங்கள் சொந்த Gemini & Nano-Banana படங்கள்/வீடியோக்களில் உள்ள ஸ்பார்க்கிள் மார்க்கை நீக்குங்கள். அனைத்தும் உங்கள் சாதனத்திலேயே — இணையம் தேவையில்லை.",
+      chip1:"100% தனிப்பட்டது", chip2:"படங்கள் & வீடியோ", chip3:"ஆஃப்லைன் AI", chip4:"எப்போதும் இலவசம்",
+      tabImages:"படங்கள்", tabVideos:"வீடியோக்கள்", tabHistory:"வரலாறு", tabSettings:"அமைப்புகள்",
+      historyTitle:"சமீபத்திய வரலாறு", clearHistory:"அனைத்தையும் அழி",
+      historyEmpty:"இன்னும் சுத்திகரிக்கப்பட்ட கோப்புகள் இல்லை. அவை தானாகவே இங்கே தோன்றும்.",
+      setSave:"சேமிப்பு & வெளியீடு", setFolder:"சேமிப்பு கோப்புறை", setFolderHint:"கேலரியில் உடனே தெரிய சிறப்பு கோப்புறைகள்",
+      setImgFmt:"பட வடிவம்", setImgQ:"பட தரம்",
+      setVidFmt:"வீடியோ வடிவம்", setVidRes:"வீடியோ தெளிவு", setVidSpeed:"வீடியோ வேகம்",
+      setVidSpeedHint:"வேகமான/டர்போ வெளியீட்டு fps-ஐ குறைத்து வேகமாக மாற்றும்",
+      setTrim:"வீடியோவை வெட்டு (வினாடிகள்)", setTrimHint:"0 = தொடக்கம் / 0 = முழு முடிவு",
+      setPreset:"வாட்டர்மார்க் முன்னமைப்பு", setPresetLabel:"AI வாட்டர்மார்க் பாணி",
+      setPresetHint:"Gemini நட்சத்திரம் இயல்புநிலை. மற்றவை ஆஃப்லைன் பார் டெம்ப்ளேட்கள்.",
+      setMask:"தனிப்பயன் மாஸ்க் (PNG)", setMaskHint:"வாட்டர்மார்க் லோகோவின் வெளிப்படையான PNG", setMaskBtn:"தேர்வு",
+      setRegion:"வீடியோ பகுதி பூட்டு", setRegionHint:"Auto = எங்கும் தேடும்; அல்லது ஒரு மூலைக்கு பூட்டலாம்",
+      setAI:"ஆஃப்லைன் AI எந்திரம்", setInpaint:"AI இன்பெயிண்ட் நிலை", setInpaintHint:"Gemini அல்லாத நிரப்புகளுக்கு Exemplar Patch-Match",
+      setUpscale:"AI அப்ஸ்கேல்", setUpscaleHint:"Edge-directed resample + unsharp",
+      setMeta:"மெட்டாடேட்டா நீக்கு (EXIF/GPS)", setMetaHint:"மறு-என்கோட் கோப்புகளுக்கு எப்போதும் இயக்கத்தில்",
+      setAwake:"செயலாக்கும் போது திரையை இயக்கு", setHist:"வரலாற்றில் தானாக சேமி",
+      setAbout:"பற்றி & மாற்றங்கள்",
+      footOut:"வெளியீடு", footOutTxt:"படங்கள் PNG அல்லது தேர்ந்த வடிவில் சேமிக்கப்படும்; வீடியோக்கள் Mediabunny WebCodecs மூலம் ஒலியுடன். SynthID தொடப்படாது.",
+      footEth:"நெறிமுறை", footEthTxt:"நீங்கள் உருவாக்கிய உள்ளடக்கத்திற்கு மட்டும் பயன்படுத்தவும். AI உருவாக்கியதெனில் சொல்லவும்.",
+      viewerHint:"சேமிக்க அழுத்தி பிடிக்கவும் (அல்லது right-click).", close:"மூடு",
+      brandSub:"ஜெமினி வாட்டர்மார்க் கிளீனர்",
+      saved:"சேமிக்கப்பட்டது", historyAdded:"வரலாற்றில் சேர்க்கப்பட்டது"
+    }
+  };
+  let lang = localStorage.getItem('sw-lang') || 'en';
+  function t(k){ return (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k; }
+  function applyLang(){
+    $$('[data-i18n]').forEach(el=>{ const k=el.dataset.i18n; el.textContent=t(k); });
+    $('#brandSub').textContent=t('brandSub');
+    $('#langBtn').textContent = lang==='en'?'EN':'தமிழ்';
+    document.documentElement.lang = lang;
+    [frameImage,frameVideo].forEach(f=>{try{f.contentWindow.postMessage({type:'sw-lang',lang},'*')}catch(e){}});
+  }
+  $('#langBtn').onclick=()=>{ lang = lang==='en'?'ta':'en'; localStorage.setItem('sw-lang',lang); applyLang(); };
+
+  const settings={
+    saveFolder:'downloads',
+    imageFormat:'png', imageQuality:0.95,
+    videoFormat:'mp4', videoRes:'original', videoSpeed:'normal',
+    trimStart:0, trimEnd:0,
+    exifScrub:true, keepScreenOn:true, autoHistory:true,
+    preset:'gemini', regionLock:'auto',
+    aiInpaintLevel:0, aiUpscale:1,
+    lang:lang,
+    customMask:null
+  };
+  let runtimeMask = null;
+
+  function loadSettings(){
+    try{
+      const s=JSON.parse(localStorage.getItem('sw-settings')||'{}');
+      Object.assign(settings, s);
+    }catch(e){}
+    if(!settings.saveFolder) settings.saveFolder='downloads';
+    // set UI
+    $('#setFolder').value=settings.saveFolder;
+    $('#setImgFmt').value=settings.imageFormat;
+    $('#setImgQ').value=Math.round((settings.imageQuality||0.95)*100);
+    $('#setVidFmt').value=settings.videoFormat;
+    $('#setVidRes').value=settings.videoRes;
+    $('#setVidSpeed').value=settings.videoSpeed;
+    $('#setTrimStart').value=settings.trimStart||0;
+    $('#setTrimEnd').value=settings.trimEnd||0;
+    $('#setPreset').value=settings.preset;
+    $('#setRegion').value=settings.regionLock;
+    $('#setInpaint').value=String(settings.aiInpaintLevel||0);
+    $('#setUpscale').value=String(settings.aiUpscale||1);
+    $('#setMeta').checked=!!settings.exifScrub;
+    $('#setAwake').checked=!!settings.keepScreenOn;
+    $('#setHist').checked=!!settings.autoHistory;
+  }
+  function saveSettings(){
+    const copy={...settings}; delete copy.customMask;
+    localStorage.setItem('sw-settings', JSON.stringify(copy));
+  }
+  function publicSettings(){
+    const s={...settings};
+    if(runtimeMask) s.customMask={w:runtimeMask.w,h:runtimeMask.h,data:runtimeMask.data};
+    return s;
+  }
+  function broadcast(){
+    [frameImage,frameVideo].forEach(f=>{
+      try{ f.contentWindow.postMessage({type:'sw-settings', settings:publicSettings()}, '*'); }catch(e){}
+    });
+  }
+  function bind(id, ev, fn){ const el=$(id); if(el) el.addEventListener(ev, fn); }
+
+  bind('#setFolder','change',e=>{ settings.saveFolder=e.target.value; saveSettings(); broadcast(); });
+  bind('#setImgFmt','change',e=>{ settings.imageFormat=e.target.value; saveSettings(); broadcast(); });
+  bind('#setImgQ','input',e=>{ settings.imageQuality=Number(e.target.value)/100; saveSettings(); broadcast(); });
+  bind('#setVidFmt','change',e=>{ settings.videoFormat=e.target.value; saveSettings(); broadcast(); });
+  bind('#setVidRes','change',e=>{ settings.videoRes=e.target.value; saveSettings(); broadcast(); });
+  bind('#setVidSpeed','change',e=>{ settings.videoSpeed=e.target.value; saveSettings(); broadcast(); });
+  bind('#setTrimStart','input',e=>{ settings.trimStart=Math.max(0,Number(e.target.value)||0); saveSettings(); broadcast(); });
+  bind('#setTrimEnd','input',e=>{ settings.trimEnd=Math.max(0,Number(e.target.value)||0); saveSettings(); broadcast(); });
+  bind('#setPreset','change',e=>{ settings.preset=e.target.value; saveSettings(); broadcast(); });
+  bind('#setRegion','change',e=>{ settings.regionLock=e.target.value; saveSettings(); broadcast(); });
+  bind('#setInpaint','change',e=>{ settings.aiInpaintLevel=Number(e.target.value); saveSettings(); broadcast(); });
+  bind('#setUpscale','change',e=>{ settings.aiUpscale=Number(e.target.value); saveSettings(); broadcast(); });
+  bind('#setMeta','change',e=>{ settings.exifScrub=e.target.checked; saveSettings(); broadcast(); });
+  bind('#setAwake','change',e=>{ settings.keepScreenOn=e.target.checked; saveSettings(); if(window.Android && Android.setKeepScreenOn) Android.setKeepScreenOn(false); });
+  bind('#setHist','change',e=>{ settings.autoHistory=e.target.checked; saveSettings(); broadcast(); });
+
+  bind('#maskInput','change', async e=>{
+    const file=e.target.files && e.target.files[0];
+    if(!file) return;
+    try{
+      const bmp=await createImageBitmap(file);
+      const c=document.createElement('canvas'); c.width=bmp.width; c.height=bmp.height;
+      const ctx=c.getContext('2d'); ctx.drawImage(bmp,0,0);
+      const img=ctx.getImageData(0,0,c.width,c.height);
+      const copy=new Uint8ClampedArray(img.data);
+      runtimeMask={w:c.width,h:c.height,data:copy};
+      $('#maskStatus').textContent='✓ Custom mask loaded ('+c.width+'×'+c.height+')';
+      settings.preset='custom';
+      $('#setPreset').value='custom';
+      saveSettings(); broadcast();
+      bmp.close && bmp.close();
+    }catch(err){ $('#maskStatus').textContent='Mask load failed'; }
+  });
+
+  // Theme
+  function setTheme(th){
+    root.dataset.theme=th;
+    localStorage.setItem('sw-theme',th);
+    [frameImage,frameVideo].forEach(f=>{try{f.contentWindow.postMessage({type:'sw-theme',theme:th},'*')}catch(e){}});
+  }
+  $('#themeBtn').onclick=()=>setTheme(root.dataset.theme==='dark'?'light':'dark');
+
+  // Tabs
+  const panels={image:$('#panel-image'),video:$('#panel-video'),history:$('#panel-history'),settings:$('#panel-settings')};
+  function setTab(tab){
+    $$('.tab').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.tab===tab)));
+    Object.keys(panels).forEach(k=>{ panels[k].hidden = k!==tab; });
+    const fr = tab==='image'?frameImage:(tab==='video'?frameVideo:null);
+    if(fr){ try{ fr.contentWindow.postMessage({type:'sw-measure'},'*'); }catch(e){} }
+    if(tab==='history') renderHistory();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  $$('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+
+  // Height
+  window.addEventListener('message', ev=>{
+    const d=ev.data||{};
+    if(d.type==='sw-height' && d.engine){
+      const fr = d.engine==='image'?frameImage:frameVideo;
+      if(fr && d.height>120) fr.style.height=Math.ceil(d.height)+'px';
+    }
+    if(d.type==='sw-toast'){ showToast(d.text); }
+    if(d.type==='sw-history-add'){ addHistory(d).catch(()=>{}); }
+    if(d.type==='sw-keep-awake'){
+      awakeState[d.engine]=!!d.on;
+      const any=Object.values(awakeState).some(Boolean);
+      if(window.Android && Android.setKeepScreenOn) Android.setKeepScreenOn(any && settings.keepScreenOn);
+    }
+  });
+  const awakeState={image:false,video:false};
+
+  function showToast(msg){
+    toastEl.textContent=msg||'';
+    toastEl.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t=setTimeout(()=>toastEl.classList.remove('show'),2400);
+  }
+
+  [frameImage,frameVideo].forEach(f=>{
+    f.addEventListener('load',()=>{
+      setTimeout(()=>{
+        try{
+          f.contentWindow.postMessage({type:'sw-theme',theme:root.dataset.theme},'*');
+          f.contentWindow.postMessage({type:'sw-lang',lang},'*');
+          f.contentWindow.postMessage({type:'sw-settings',settings:publicSettings()},'*');
+          f.contentWindow.postMessage({type:'sw-measure'},'*');
+        }catch(e){}
+      }, 300);
+    });
+  });
+
+  // ================= IndexedDB History =================
+  let dbPromise=null;
+  function openDB(){
+    if(dbPromise) return dbPromise;
+    dbPromise=new Promise((resolve,reject)=>{
+      const req=indexedDB.open('sw_starremover',1);
+      req.onupgradeneeded=()=>{
+        const db=req.result;
+        if(!db.objectStoreNames.contains('history')){
+          db.createObjectStore('history',{keyPath:'id',autoIncrement:true});
+        }
+      };
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+    return dbPromise;
+  }
+  async function dbAdd(rec){
+    const db=await openDB();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction('history','readwrite');
+      tx.objectStore('history').add(rec);
+      tx.oncomplete=()=>resolve(); tx.onerror=()=>reject(tx.error);
+    });
+  }
+  async function dbAll(){
+    const db=await openDB();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction('history','readonly');
+      const req=tx.objectStore('history').getAll();
+      req.onsuccess=()=>resolve(req.result||[]);
+      req.onerror=()=>reject(req.error);
+    });
+  }
+  async function dbClear(){
+    const db=await openDB();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction('history','readwrite');
+      tx.objectStore('history').clear();
+      tx.oncomplete=()=>resolve(); tx.onerror=()=>reject(tx.error);
+    });
+  }
+  async function dbDelete(id){
+    const db=await openDB();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction('history','readwrite');
+      tx.objectStore('history').delete(id);
+      tx.oncomplete=()=>resolve(); tx.onerror=()=>reject(tx.error);
+    });
+  }
+
+  async function addHistory(d){
+    if(!settings.autoHistory) return;
+    const rec={
+      kind:d.kind||'image', name:d.name||'cleaned', blob:d.blob,
+      thumb:d.thumb||'', size:d.size|| (d.blob?d.blob.size:0),
+      date:Date.now()
+    };
+    await dbAdd(rec);
+    await refreshHistoryCount();
+  }
+  async function refreshHistoryCount(){
+    try{
+      const all=await dbAll();
+      const cnt=all.length;
+      const el=$('#histCount');
+      if(cnt>0){ el.hidden=false; el.textContent = cnt>99?'99+':String(cnt); }
+      else el.hidden=true;
+    }catch(e){}
+  }
+
+  async function saveBlobChunked(blob, filename, folder){
+    if(window.Android && window.Android.startFile){
+      const CHUNK=256*1024;
+      const buf=await blob.arrayBuffer();
+      const bytes=new Uint8Array(buf);
+      window.Android.startFile(filename, blob.type||'application/octet-stream', bytes.length, folder||'downloads');
+      for(let i=0;i<bytes.length;i+=CHUNK){
+        const slice=bytes.subarray(i,Math.min(i+CHUNK,bytes.length));
+        let bin='';
+        for(let j=0;j<slice.length;j++) bin+=String.fromCharCode(slice[j]);
+        window.Android.appendChunk(btoa(bin));
+        if(i%(1024*1024)<CHUNK) await new Promise(r=>setTimeout(r,0));
+      }
+      window.Android.finishFile();
+      return true;
+    }
+    const a=document.createElement('a'); const url=URL.createObjectURL(blob);
+    a.href=url; a.download=filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+    return true;
+  }
+
+  function fmtSize(n){
+    if(!n) return '0 B';
+    if(n<1024) return n+' B';
+    if(n<1048576) return (n/1024).toFixed(1)+' KB';
+    return (n/1048576).toFixed(1)+' MB';
+  }
+  function fmtDate(ts){
+    try{ return new Date(ts).toLocaleString(); }catch(e){ return ''; }
+  }
+
+  let historyItems=[];
+  async function renderHistory(){
+    const listEl=$('#historyList'), emptyEl=$('#historyEmpty');
+    try{ historyItems=await dbAll(); }catch(e){ historyItems=[]; }
+    historyItems.sort((a,b)=>b.date-a.date);
+    if(!historyItems.length){
+      emptyEl.hidden=false; listEl.innerHTML=''; return;
+    }
+    emptyEl.hidden=true;
+    listEl.innerHTML='';
+    for(const it of historyItems){
+      const div=document.createElement('div');
+      div.className='h-item';
+      const thumbHTML = it.thumb
+        ? '<img src="'+it.thumb+'" alt="">'
+        : '<span class="kind">'+it.kind.toUpperCase()+'</span>';
+      div.innerHTML =
+        '<div class="h-thumb">'+thumbHTML+'</div>'+
+        '<div class="h-meta">'+
+          '<div class="h-name"></div>'+
+          '<div class="h-sub">'+it.kind.toUpperCase()+' · '+fmtSize(it.size)+' · '+fmtDate(it.date)+'</div>'+
+        '</div>'+
+        '<div class="h-actions">'+
+          '<button class="btn sm primary" data-act="save">Save</button>'+
+          '<button class="btn sm" data-act="view">View</button>'+
+          '<button class="btn sm danger" data-act="del">Delete</button>'+
+        '</div>';
+      div.querySelector('.h-name').textContent=it.name;
+      div.querySelector('[data-act="save"]').onclick=async()=>{
+        const folder = it.kind==='video'?'movies':'pictures';
+        await saveBlobChunked(it.blob, it.name, folder);
+        showToast(t('saved'));
+      };
+      div.querySelector('[data-act="view"]').onclick=()=>{
+        const body=$('#viewerBody');
+        const url=URL.createObjectURL(it.blob);
+        if(it.kind==='video'){
+          body.innerHTML='<video class="d-media" controls playsinline src="'+url+'"></video>';
+        } else {
+          body.innerHTML='<img class="d-media" src="'+url+'" alt="">';
+        }
+        $('#viewer').showModal();
+        $('#viewer').addEventListener('close',()=>{ try{URL.revokeObjectURL(url);}catch(e){} }, {once:true});
+      };
+      div.querySelector('[data-act="del"]').onclick=async()=>{
+        await dbDelete(it.id); await renderHistory(); await refreshHistoryCount();
+      };
+      listEl.appendChild(div);
+    }
+  }
+  $('#clearHistory').onclick=async()=>{
+    await dbClear(); historyItems=[]; await renderHistory(); await refreshHistoryCount();
+  };
+
+  // Shared files from Android
+  async function checkShared(){
+    if(!window.Android || !Android.getSharedFiles) return;
+    let list=[];
+    try{ list=JSON.parse(Android.getSharedFiles()); }catch(e){}
+    if(!list.length) return;
+    const files=[];
+    for(const it of list){
+      try{
+        const r=await fetch(it.url);
+        const b=await r.blob();
+        files.push({name:it.name,type:it.mime||b.type,url:URL.createObjectURL(b)});
+      }catch(e){}
+    }
+    try{ if(Android.clearShared) Android.clearShared(); }catch(e){}
+    if(!files.length) return;
+    const hasVideo=files.some(f=>(f.type||'').startsWith('video/'));
+    const target=hasVideo?'video':'image';
+    setTab(target);
+    const fr = target==='video'?frameVideo:frameImage;
+    setTimeout(()=>{ try{ fr.contentWindow.postMessage({type:'sw-open-files', files}, '*'); }catch(e){} }, 500);
+    showToast(files.length+' file(s) received');
+  }
+  window.swOnShared=checkShared;
+
+  // Launch action from shortcut
+  function checkLaunch(){
+    if(!window.Android || !Android.getLaunchAction) return;
+    try{
+      const a=Android.getLaunchAction();
+      if(a==='video') setTab('video');
+      else if(a==='image') setTab('image');
+    }catch(e){}
+  }
+
+  // Startup
+  loadSettings();
+  applyLang();
+  const savedTheme=localStorage.getItem('sw-theme');
+  if(savedTheme==='light'||savedTheme==='dark') root.dataset.theme=savedTheme;
+  broadcast();
+  refreshHistoryCount();
+  setTimeout(()=>{ $('#splash').classList.add('hide'); }, 1150);
+  setTimeout(()=>{ checkLaunch(); checkShared(); }, 700);
+
+  // viewer close
+  $('#closeView').onclick=()=>$('#viewer').close();
+  $('#viewer').addEventListener('click', e=>{ if(e.target===$('#viewer')) $('#viewer').close(); });
+
+  // welcome toast
+  setTimeout(()=>showToast('SW StarRemover v3.0 MAGIC CORE ready'), 1500);
+})();
+</script>
+
+
+
+
+
+
+
+<!-- SW_V3_MAGIC_CORE_INDEX_START -->
+<style id="sw-v3-index-css">
+  /* Clean Mobile Settings Layout (Zero Text Clipping) */
+  @media (max-width: 580px) {
+    .set-card .row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .set-card .row:has(.switch) {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .set-card .row select {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+    .sw-trim-pair {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px !important;
+      width: 100%;
+    }
+    .sw-trim-pair input {
+      width: 100% !important;
+    }
+  }
+  .sw-trim-col { display: flex; flex-direction: column; gap: 4px; }
+  .sw-trim-col span { font-size: .7rem; color: var(--muted); font-weight: 700; }
+
+  /* Full-Screen Native-Feel Magic Brush Studio Overlay (100vw x 100svh) */
+  #swBrushModal {
+    position: fixed;
+    inset: 0;
+    z-index: 9995;
+    display: flex;
+    flex-direction: column;
+    background: #070910;
+    color: #eef1f7;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #swBrushModal[hidden] { display: none !important; }
+  .mb-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: max(10px, env(safe-area-inset-top, 10px)) 12px 10px;
+    background: rgba(15, 19, 34, 0.94);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    flex: none;
+  }
+  .mb-title { font-weight: 800; font-size: .92rem; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .mb-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mb-top-acts { display: flex; gap: 6px; flex: none; }
+  .mb-btn {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.08);
+    color: #eef1f7;
+    border-radius: 11px;
+    padding: 8px 12px;
+    font-size: .8rem;
+    font-weight: 750;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 36px;
+  }
+  .mb-btn:disabled { opacity: .35; cursor: not-allowed; }
+  .mb-btn.primary {
+    border-color: transparent;
+    background: linear-gradient(135deg, #7c5cff, #37b8ff);
+    color: #fff;
+    box-shadow: 0 6px 20px -6px rgba(124, 92, 255, .75);
+  }
+  .mb-btn.ok {
+    border-color: transparent;
+    background: linear-gradient(135deg, #16a34a, #22c55e);
+    color: #fff;
+  }
+  .mb-btn.active {
+    border-color: #37b8ff;
+    background: rgba(55, 184, 255, 0.22);
+    color: #fff;
+  }
+  .mb-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(124, 92, 255, 0.08), transparent 65%),
+      #06080f;
+    touch-action: none;
+  }
+  .mb-canvas-wrap {
+    position: relative;
+    transform-origin: center center;
+    box-shadow: 0 18px 55px rgba(0, 0, 0, 0.7);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  #mbImgCanvas, #mbMaskCanvas {
+    display: block;
+    touch-action: none;
+  }
+  #mbMaskCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.62;
+    pointer-events: none;
+  }
+  #mbLoupe {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    border: 3px solid #37b8ff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.25);
+    pointer-events: none;
+    z-index: 20;
+    display: none;
+    background: #000;
+  }
+  #mbLoupe.right { left: auto; right: 12px; }
+  .mb-pill {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(10, 14, 24, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: .74rem;
+    font-weight: 700;
+    color: #dbe3f3;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .mb-dock {
+    flex: none;
+    background: rgba(15, 19, 34, 0.96);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 10px 12px max(12px, env(safe-area-inset-bottom, 12px));
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .mb-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .mb-slider-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 170px;
+  }
+  .mb-slider-wrap input[type=range] { flex: 1; width: auto; accent-color: #7c5cff; }
+  .mb-dot-preview {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .mb-dot-preview i {
+    display: block;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #a855f7, #37b8ff);
+  }
+  .mb-seg {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .mb-seg button {
+    border: 0;
+    background: transparent;
+    color: #9ba6bc;
+    font-size: .74rem;
+    font-weight: 750;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .mb-seg button.active {
+    background: linear-gradient(135deg, #7c5cff, #37b8ff);
+    color: #fff;
+  }
+</style>
+
+<div id="swBrushModal" hidden aria-modal="true" role="dialog">
+  <div class="mb-top">
+    <div class="mb-title">✨ <span id="mbTitle">Magic Brush Studio</span></div>
+    <div class="mb-top-acts">
+      <button class="mb-btn" id="mbCancel">✕</button>
+      <button class="mb-btn ok" id="mbApply">✓ Apply</button>
+    </div>
+  </div>
+
+  <div class="mb-stage" id="mbStage">
+    <div class="mb-canvas-wrap" id="mbWrap">
+      <canvas id="mbImgCanvas"></canvas>
+      <canvas id="mbMaskCanvas"></canvas>
+    </div>
+    <canvas id="mbLoupe" width="112" height="112"></canvas>
+    <div class="mb-pill" id="mbStatusPill">Paint over watermark or object with your finger</div>
+  </div>
+
+  <div class="mb-dock">
+    <div class="mb-row">
+      <div class="mb-slider-wrap">
+        <div class="mb-dot-preview"><i id="mbDot" style="width:14px;height:14px"></i></div>
+        <input type="range" id="mbSize" min="8" max="96" value="32">
+        <span id="mbSizeVal" style="font-size:.76rem;font-weight:800;min-width:34px;text-align:right">32px</span>
+      </div>
+      <div class="mb-seg" id="mbEngineSeg">
+        <button type="button" data-eng="fast" class="active">⚡ Fast</button>
+        <button type="button" data-eng="texture">🧠 Texture</button>
+      </div>
+    </div>
+
+    <div class="mb-row">
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        <button class="mb-btn active" id="mbModePaint">🖌 Paint</button>
+        <button class="mb-btn" id="mbModePan">✋ Pan</button>
+        <button class="mb-btn" id="mbZoomBtn">🔍 1×</button>
+        <button class="mb-btn" id="mbUndo" disabled>↶</button>
+        <button class="mb-btn" id="mbRedo" disabled>↷</button>
+        <button class="mb-btn" id="mbPeek">👁</button>
+      </div>
+      <button class="mb-btn primary" id="mbEraseBtn" disabled>✨ Erase Now</button>
+    </div>
+  </div>
+</div>
+
+<script src="sw-magic-core.js"></script>
+<script id="sw-v3-magic-studio">
+(function () {
+  'use strict';
+  const modal = document.getElementById('swBrushModal');
+  const stage = document.getElementById('mbStage');
+  const wrap = document.getElementById('mbWrap');
+  const imgCv = document.getElementById('mbImgCanvas');
+  const maskCv = document.getElementById('mbMaskCanvas');
+  const loupe = document.getElementById('mbLoupe');
+  const pill = document.getElementById('mbStatusPill');
+  const sizeInput = document.getElementById('mbSize');
+  const sizeVal = document.getElementById('mbSizeVal');
+  const dot = document.getElementById('mbDot');
+  const btnPaint = document.getElementById('mbModePaint');
+  const btnPan = document.getElementById('mbModePan');
+  const btnZoom = document.getElementById('mbZoomBtn');
+  const btnUndo = document.getElementById('mbUndo');
+  const btnRedo = document.getElementById('mbRedo');
+  const btnPeek = document.getElementById('mbPeek');
+  const btnErase = document.getElementById('mbEraseBtn');
+  const btnApply = document.getElementById('mbApply');
+  const btnCancel = document.getElementById('mbCancel');
+  const engSeg = document.getElementById('mbEngineSeg');
+
+  const imgCtx = imgCv.getContext('2d', { willReadFrequently: true });
+  const maskCtx = maskCv.getContext('2d', { willReadFrequently: true });
+  const loupeCtx = loupe.getContext('2d');
+
+  // Enhance trim labels cleanly in Settings
+  (function enhanceTrimUI() {
+    const ts = document.getElementById('setTrimStart');
+    const te = document.getElementById('setTrimEnd');
+    if (!ts || !te || !ts.parentElement || ts.dataset.v3Wrapped) return;
+    ts.dataset.v3Wrapped = '1';
+    const box = ts.parentElement;
+    box.classList.add('sw-trim-pair');
+    const pair = [
+      [ts, 'Start (sec)'],
+      [te, 'End (sec)']
+    ];
+    pair.forEach(function (item) {
+      const inp = item[0], lbl = item[1];
+      const col = document.createElement('div');
+      col.className = 'sw-trim-col';
+      const sp = document.createElement('span');
+      sp.textContent = lbl;
+      inp.placeholder = lbl;
+      box.insertBefore(col, inp);
+      col.appendChild(sp);
+      col.appendChild(inp);
+    });
+  })();
+
+  let state = null;
+
+  function setPill(txt) {
+    pill.textContent = txt;
+  }
+
+  function updateTransform() {
+    if (!state) return;
+    wrap.style.transform =
+      'translate(' + state.panX.toFixed(1) + 'px,' + state.panY.toFixed(1) + 'px) scale(' + state.zoom + ')';
+    btnZoom.textContent = '🔍 ' + state.zoom + '×';
+  }
+
+  function updateButtons() {
+    if (!state) return;
+    btnUndo.disabled = state.undoStack.length === 0;
+    btnRedo.disabled = state.redoStack.length === 0;
+    btnErase.disabled = !state.hasStroke || state.busy;
+    btnPaint.classList.toggle('active', state.tool === 'paint');
+    btnPan.classList.toggle('active', state.tool === 'pan');
+  }
+
+  function updateBrushPreview() {
+    const v = Number(sizeInput.value) || 32;
+    sizeVal.textContent = v + 'px';
+    const d = Math.max(6, Math.min(26, Math.round(v * 0.28)));
+    dot.style.width = d + 'px';
+    dot.style.height = d + 'px';
+  }
+  sizeInput.addEventListener('input', updateBrushPreview);
+  updateBrushPreview();
+
+  engSeg.addEventListener('click', function (e) {
+    const b = e.target.closest('button[data-eng]');
+    if (!b || !state) return;
+    state.engine = b.dataset.eng;
+    Array.from(engSeg.querySelectorAll('button')).forEach(function (x) {
+      x.classList.toggle('active', x === b);
+    });
+    setPill(state.engine === 'texture' ? 'Texture Match AI: best for grass, hair & patterns' : 'Fast Smart Fill: instant smooth + grain match');
+  });
+
+  btnPaint.onclick = function () { if (!state) return; state.tool = 'paint'; updateButtons(); setPill('Paint over watermark or object'); };
+  btnPan.onclick = function () { if (!state) return; state.tool = 'pan'; updateButtons(); setPill('Drag to move zoomed photo'); };
+  btnZoom.onclick = function () {
+    if (!state) return;
+    const levels = [1, 2, 3];
+    state.zoom = levels[(levels.indexOf(state.zoom) + 1) % levels.length];
+    if (state.zoom === 1) { state.panX = 0; state.panY = 0; }
+    updateTransform();
+  };
+
+  function clearMask() {
+    if (!state) return;
+    state.mask.fill(0);
+    state.bbox = null;
+    state.hasStroke = false;
+    maskCtx.clearRect(0, 0, state.w, state.h);
+    updateButtons();
+  }
+
+  function paintDisk(cx, cy, radius) {
+    const w = state.w, h = state.h;
+    const r = Math.max(2, Math.round(radius));
+    const r2 = r * r;
+    const x0 = Math.max(0, Math.floor(cx - r));
+    const x1 = Math.min(w - 1, Math.ceil(cx + r));
+    const y0 = Math.max(0, Math.floor(cy - r));
+    const y1 = Math.min(h - 1, Math.ceil(cy + r));
+    for (let y = y0; y <= y1; y++) {
+      const dy = y - cy;
+      const dy2 = dy * dy;
+      const row = y * w;
+      for (let x = x0; x <= x1; x++) {
+        const dx = x - cx;
+        if (dx * dx + dy2 <= r2) state.mask[row + x] = 1;
+      }
+    }
+    if (!state.bbox) state.bbox = { x0: x0, y0: y0, x1: x1, y1: y1 };
+    else {
+      if (x0 < state.bbox.x0) state.bbox.x0 = x0;
+      if (y0 < state.bbox.y0) state.bbox.y0 = y0;
+      if (x1 > state.bbox.x1) state.bbox.x1 = x1;
+      if (y1 > state.bbox.y1) state.bbox.y1 = y1;
+    }
+    maskCtx.fillStyle = '#a855f7';
+    maskCtx.beginPath();
+    maskCtx.arc(cx, cy, r, 0, Math.PI * 2);
+    maskCtx.fill();
+    state.hasStroke = true;
+  }
+
+  function paintSegment(x0, y0, x1, y1, radius) {
+    const dist = Math.hypot(x1 - x0, y1 - y0);
+    const step = Math.max(1, radius * 0.35);
+    const steps = Math.max(1, Math.ceil(dist / step));
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      paintDisk(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, radius);
+    }
+  }
+
+  function drawLoupe(ix, iy, clientX, clientY) {
+    if (!state) return;
+    const sr = stage.getBoundingClientRect();
+    loupe.style.display = 'block';
+    loupe.classList.toggle('right', clientX - sr.left < 145 && clientY - sr.top < 145);
+    const L = loupe.width;
+    const radiusImg = Math.max(16, Math.round(state.brushImgR * 2.2));
+    loupeCtx.clearRect(0, 0, L, L);
+    loupeCtx.fillStyle = '#05070d';
+    loupeCtx.fillRect(0, 0, L, L);
+    loupeCtx.imageSmoothingEnabled = true;
+    loupeCtx.drawImage(imgCv, ix - radiusImg, iy - radiusImg, radiusImg * 2, radiusImg * 2, 0, 0, L, L);
+    loupeCtx.save();
+    loupeCtx.globalAlpha = 0.55;
+    loupeCtx.drawImage(maskCv, ix - radiusImg, iy - radiusImg, radiusImg * 2, radiusImg * 2, 0, 0, L, L);
+    loupeCtx.restore();
+    // Draw live brush ring inside loupe
+    const brPx = (state.brushImgR / (radiusImg * 2)) * L;
+    loupeCtx.strokeStyle = '#37b8ff';
+    loupeCtx.lineWidth = 2;
+    loupeCtx.beginPath();
+    loupeCtx.arc(L / 2, L / 2, Math.max(3, brPx), 0, Math.PI * 2);
+    loupeCtx.stroke();
+  }
+
+  function clientToImage(clientX, clientY) {
+    const rc = imgCv.getBoundingClientRect();
+    const scaleX = state.w / rc.width;
+    const scaleY = state.h / rc.height;
+    return {
+      x: (clientX - rc.left) * scaleX,
+      y: (clientY - rc.top) * scaleY,
+      scale: (scaleX + scaleY) * 0.5
+    };
+  }
+
+  let activePtr = null;
+  let lastPt = null;
+
+  stage.addEventListener('pointerdown', function (e) {
+    if (!state || state.busy) return;
+    stage.setPointerCapture(e.pointerId);
+    activePtr = e.pointerId;
+    if (state.tool === 'pan') {
+      lastPt = { x: e.clientX, y: e.clientY };
+      return;
+    }
+    const p = clientToImage(e.clientX, e.clientY);
+    if (p.x < -20 || p.y < -20 || p.x > state.w + 20 || p.y > state.h + 20) return;
+    const uiRadius = (Number(sizeInput.value) || 32) * 0.5;
+    state.brushImgR = Math.max(3, uiRadius * p.scale);
+    paintDisk(p.x, p.y, state.brushImgR);
+    drawLoupe(p.x, p.y, e.clientX, e.clientY);
+    lastPt = p;
+    updateButtons();
+  });
+
+  stage.addEventListener('pointermove', function (e) {
+    if (!state || activePtr !== e.pointerId || !lastPt) return;
+    if (state.tool === 'pan') {
+      state.panX += e.clientX - lastPt.x;
+      state.panY += e.clientY - lastPt.y;
+      lastPt = { x: e.clientX, y: e.clientY };
+      updateTransform();
+      return;
+    }
+    const p = clientToImage(e.clientX, e.clientY);
+    paintSegment(lastPt.x, lastPt.y, p.x, p.y, state.brushImgR);
+    drawLoupe(p.x, p.y, e.clientX, e.clientY);
+    lastPt = p;
+  });
+
+  function endPointer(e) {
+    if (activePtr !== e.pointerId) return;
+    activePtr = null;
+    lastPt = null;
+    loupe.style.display = 'none';
+    if (state && state.hasStroke) {
+      setPill('Tap "✨ Erase Now" to clean painted area');
+    }
+  }
+  stage.addEventListener('pointerup', endPointer);
+  stage.addEventListener('pointercancel', endPointer);
+
+  btnErase.onclick = function () {
+    if (!state || !state.hasStroke || state.busy) return;
+    state.busy = true;
+    updateButtons();
+    setPill(state.engine === 'texture' ? '🧠 Synthesizing texture...' : '⚡ Erasing & matching film grain...');
+    setTimeout(function () {
+      try {
+        const cur = imgCtx.getImageData(0, 0, state.w, state.h);
+        // Push snapshot to undo stack (max 10 steps for RAM safety)
+        state.undoStack.push(new Uint8ClampedArray(cur.data));
+        if (state.undoStack.length > 10) state.undoStack.shift();
+        state.redoStack.length = 0;
+
+        const res = window.SWMagic.inpaintBrushMask(cur.data, state.w, state.h, state.mask, state.bbox, state.engine);
+        if (res && res.ok) {
+          imgCtx.putImageData(cur, 0, 0);
+          state.edited = true;
+          clearMask();
+          setPill('✓ Erased cleanly in ' + res.timeMs + 'ms · Paint more or tap Apply');
+        } else {
+          setPill('Paint directly on the area to erase');
+        }
+      } catch (err) {
+        setPill('Erase failed: ' + err);
+      }
+      state.busy = false;
+      updateButtons();
+    }, 20);
+  };
+
+  btnUndo.onclick = function () {
+    if (!state || !state.undoStack.length) return;
+    const cur = imgCtx.getImageData(0, 0, state.w, state.h);
+    state.redoStack.push(new Uint8ClampedArray(cur.data));
+    const prev = state.undoStack.pop();
+    imgCtx.putImageData(new ImageData(prev, state.w, state.h), 0, 0);
+    clearMask();
+    setPill('Undone');
+  };
+
+  btnRedo.onclick = function () {
+    if (!state || !state.redoStack.length) return;
+    const cur = imgCtx.getImageData(0, 0, state.w, state.h);
+    state.undoStack.push(new Uint8ClampedArray(cur.data));
+    const next = state.redoStack.pop();
+    imgCtx.putImageData(new ImageData(next, state.w, state.h), 0, 0);
+    clearMask();
+    setPill('Redone');
+  };
+
+  // Hold Peek Original
+  let peekSaved = null;
+  function startPeek() {
+    if (!state || !state.origData || peekSaved) return;
+    peekSaved = imgCtx.getImageData(0, 0, state.w, state.h);
+    imgCtx.putImageData(state.origData, 0, 0);
+    maskCv.style.opacity = '0';
+    setPill('Showing ORIGINAL photo');
+  }
+  function stopPeek() {
+    if (!state || !peekSaved) return;
+    imgCtx.putImageData(peekSaved, 0, 0);
+    peekSaved = null;
+    maskCv.style.opacity = '0.62';
+    setPill('Back to cleaned view');
+  }
+  btnPeek.addEventListener('pointerdown', startPeek);
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+    btnPeek.addEventListener(ev, stopPeek);
+  });
+
+  function closeModal() {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    state = null;
+  }
+  btnCancel.onclick = closeModal;
+
+  btnApply.onclick = function () {
+    if (!state) return;
+    const id = state.id;
+    const srcWin = state.sourceWin;
+    btnApply.disabled = true;
+    setPill('Saving brushed photo...');
+    imgCv.toBlob(function (blob) {
+      btnApply.disabled = false;
+      if (blob && srcWin) {
+        try {
+          srcWin.postMessage({ type: 'sw-brush-result', id: id, cleanBlob: blob }, '*');
+        } catch (e) {}
+      }
+      closeModal();
+    }, 'image/png', 1);
+  };
+
+  async function openStudio(d, sourceWin) {
+    try {
+      const cleanBmp = await createImageBitmap(d.cleanBlob || d.origBlob);
+      const origBmp = d.origBlob ? await createImageBitmap(d.origBlob) : null;
+      const w = cleanBmp.width, h = cleanBmp.height;
+      imgCv.width = maskCv.width = w;
+      imgCv.height = maskCv.height = h;
+      imgCtx.drawImage(cleanBmp, 0, 0);
+
+      let origData = null;
+      if (origBmp) {
+        const oc = document.createElement('canvas');
+        oc.width = w; oc.height = h;
+        const octx = oc.getContext('2d');
+        octx.drawImage(origBmp, 0, 0, w, h);
+        origData = octx.getImageData(0, 0, w, h);
+        origBmp.close && origBmp.close();
+      }
+      cleanBmp.close && cleanBmp.close();
+
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+
+      // Fit canvas neatly inside stage
+      const sr = stage.getBoundingClientRect();
+      const maxW = Math.max(200, sr.width - 20);
+      const maxH = Math.max(200, sr.height - 56);
+      const fitScale = Math.min(maxW / w, maxH / h);
+      const dispW = Math.max(120, Math.round(w * fitScale));
+      const dispH = Math.max(120, Math.round(h * fitScale));
+      imgCv.style.width = dispW + 'px';
+      imgCv.style.height = dispH + 'px';
+      wrap.style.width = dispW + 'px';
+      wrap.style.height = dispH + 'px';
+
+      document.getElementById('mbTitle').textContent = (d.name || 'Magic Brush Studio');
+      state = {
+        id: d.id,
+        sourceWin: sourceWin,
+        w: w,
+        h: h,
+        mask: new Uint8Array(w * h),
+        bbox: null,
+        hasStroke: false,
+        edited: false,
+        busy: false,
+        tool: 'paint',
+        engine: 'fast',
+        zoom: 1,
+        panX: 0,
+        panY: 0,
+        brushImgR: 20,
+        origData: origData,
+        undoStack: [],
+        redoStack: []
+      };
+      maskCtx.clearRect(0, 0, w, h);
+      Array.from(engSeg.querySelectorAll('button')).forEach(function (x) {
+        x.classList.toggle('active', x.dataset.eng === 'fast');
+      });
+      updateTransform();
+      updateButtons();
+      setPill(d.lang === 'ta' ? 'அழிக்க வேண்டிய இடத்தில் விரலால் தேய்க்கவும்' : 'Paint over watermark or object with your finger');
+    } catch (err) {
+      console.error('Magic Brush open failed:', err);
+    }
+  }
+
+  window.addEventListener('message', function (ev) {
+    const d = ev.data || {};
+    if (d.type === 'sw-open-brush' && (d.cleanBlob || d.origBlob)) {
+      openStudio(d, ev.source);
+    }
+  });
+})();
+</script>
+<!-- SW_V3_MAGIC_CORE_INDEX_END -->
+
+</body>
+</html>
